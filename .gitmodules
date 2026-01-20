@@ -1,0 +1,3 @@
+[submodule "IGI/LR1/geometric_lib"]
+	path = IGI/LR1/geometric_lib
+	url = ./IGI/LR1/geometric_lib
