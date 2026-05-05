@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+
+{% block title %}О компании{% endblock %}
+
+{% block content %}
+    <h1>О музее</h1>
+    {% if info %}
+        <h2>{{ info.name }}</h2>
+        {% if info.logo %}
+            <img src="{{ info.logo.url }}" alt="Логотип" style="max-height: 100px;">
+        {% endif %}
+        
+        <h3>История:</h3>
+        <p>{{ info.history|linebreaks }}</p>
+        
+        <h3>Реквизиты:</h3>
+        <p>{{ info.requisites|linebreaks }}</p>
+        
+        {% if info.video_url %}
+            <a href="{{ info.video_url }}" target="_blank">Смотреть видео о музее</a>
+        {% endif %}
+    {% else %}
+        <p>Информация заполняется...</p>
+    {% endif %}
+{% endblock %}

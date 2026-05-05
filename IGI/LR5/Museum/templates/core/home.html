@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block title %}Главная страница{% endblock %}
+
+{% block content %}
+    <h1>Добро пожаловать в наш Музей!</h1>
+    
+    <h2>Последняя новость:</h2>
+    {% if news %}
+        <div style="border: 1px solid #ccc; padding: 15px; border-radius: 5px;">
+            <h3>{{ news.title }}</h3>
+            <p><i>{{ news.published_at|date:"d/m/Y" }}</i></p>
+            <p><strong>{{ news.summary }}</strong></p>
+            {% if news.image %}
+                <img src="{{ news.image.url }}" alt="news_image" style="max-width: 300px;">
+            {% endif %}
+        </div>
+    {% else %}
+        <p>Новостей пока нет.</p>
+    {% endif %}
+{% endblock %}

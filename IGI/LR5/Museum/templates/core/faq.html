@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block title %}Словарь терминов и FAQ{% endblock %}
+
+{% block content %}
+    <h1>Словарь терминов и FAQ</h1>
+    
+    {% if faqs %}
+        <ul>
+        {% for item in faqs %}
+            <li style="margin-bottom: 20px;">
+                <strong>{{ item.question }}</strong> <br>
+                {{ item.answer }} <br>
+                <small style="color: gray;">Добавлено: {{ item.added_at|date:"d/m/Y" }}</small>
+            </li>
+        {% endfor %}
+        </ul>
+    {% else %}
+        <p>Список терминов пуст.</p>
+    {% endif %}
+{% endblock %}
