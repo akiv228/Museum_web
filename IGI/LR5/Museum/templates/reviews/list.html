@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Отзывы{% endblock %}
+{% block content %}
+    <h1>Отзывы посетителей</h1>
+    
+    {% if form %}
+        <div style="background: #eef; padding: 15px; margin-bottom: 30px;">
+            <h3>Оставить отзыв</h3>
+            <form method="post">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <button type="submit">Отправить отзыв</button>
+            </form>
+        </div>
+    {% elif not user.is_authenticated %}
+        <p><a href="{% url 'login' %}">Войдите</a> или <a href="{% url 'accounts:register' %}">зарегистрируйтесь</a>, чтобы оставить отзыв.</p>
+    {% endif %}
+
+    {% for r in reviews %}
+        <div style="border-bottom: 1px solid #ccc; padding-bottom: 15px; margin-bottom: 15px;">
+            <strong>{{ r.visitor.first_name }} {{ r.visitor.last_name }}</strong> 
+            <span style="color: gold; font-size: 1.2em;">{{ r.get_rating_display }}</span>
+            <span style="color: gray; font-size: 0.8em; margin-left: 10px;">{{ r.created_at|date:"d.m.Y H:i" }}</span>
+            <p>{{ r.text }}</p>
+        </div>
+    {% empty %}
+        <p>Отзывов пока нет.</p>
+    {% endfor %}
+{% endblock %}
