@@ -17,7 +17,11 @@
         <nav>
             <a href="{% url 'core:home' %}">Главная</a>
             <a href="{% url 'core:about' %}">О музее</a>
-            <a href="{% url 'core:faq' %}">FAQ / Термины</a>
+            <a href="{% url 'news:list' %}">Новости</a>
+            <a href="{% url 'accounts:contacts' %}">Контакты</a>
+            <a href="{% url 'core:vacancies' %}">Вакансии</a>
+            <a href="{% url 'core:faq' %}">FAQ</a>
+            <a href="{% url 'core:privacy' %}">Политика</a>
             <a href="/admin/">Админ-панель</a>
         </nav>
     </header>

@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+
+{% block title %}Новости Музея{% endblock %}
+
+{% block content %}
+    <h1>Новости</h1>
+    {% for item in news_all %}
+        <div style="border: 1px solid #ccc; padding: 15px; margin-bottom: 20px; border-radius: 5px;">
+            <h2>{{ item.title }}</h2>
+            <p style="color: gray;">{{ item.published_at|date:"d/m/Y" }}</p>
+            {% if item.image %}
+                <img src="{{ item.image.url }}" alt="img" style="height: 100px; float: left; margin-right: 15px;">
+            {% endif %}
+            <p>{{ item.summary }}</p>
+            <div style="clear: both;"></div>
+            <br>
+            <a href="{% url 'news:detail' item.pk %}" style="background: #333; color: white; padding: 5px 10px; text-decoration: none;">Читать далее</a>
+        </div>
+    {% empty %}
+        <p>Новостей пока нет.</p>
+    {% endfor %}
+{% endblock %}

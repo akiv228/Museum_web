@@ -5,7 +5,10 @@ from django.urls import include, path
 
 urlpatterns = [
     path("admin/", admin.site.urls),
-     path("", include("core.urls")), 
+    path("", include("core.urls")), 
+    path("news/", include("news.urls")),
+    path("accounts/", include("accounts.urls")),
+    
 ]
 
 if settings.DEBUG:

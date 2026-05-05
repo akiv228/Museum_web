@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ article.title }}{% endblock %}
+
+{% block content %}
+    <a href="{% url 'news:list' %}">← Назад к новостям</a>
+    <hr>
+    <h1>{{ article.title }}</h1>
+    <p style="color: gray;">
+        Опубликовано: {{ article.published_at|date:"d/m/Y" }} 
+        {% if article.author %}| Автор: {{ article.author.full_name }}{% endif %}
+    </p>
+    {% if article.image %}
+        <img src="{{ article.image.url }}" alt="img" style="max-width: 500px; display: block; margin-bottom: 20px;">
+    {% endif %}
+    <div style="font-size: 16px; line-height: 1.6;">
+        {{ article.content|linebreaks }}
+    </div>
+{% endblock %}

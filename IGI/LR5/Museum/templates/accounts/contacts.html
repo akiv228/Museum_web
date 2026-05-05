@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block title %}Контакты{% endblock %}
+
+{% block content %}
+    <h1>Наши сотрудники</h1>
+    <div style="display: flex; flex-wrap: wrap; gap: 20px;">
+    {% for contact in contacts %}
+        <div style="border: 1px solid #ccc; padding: 15px; width: 300px; border-radius: 5px; text-align: center;">
+            {% if contact.photo %}
+                <img src="{{ contact.photo.url }}" alt="Фото" style="width: 100px; height: 100px; border-radius: 50%; object-fit: cover;">
+            {% endif %}
+            <h3>{{ contact.employee.full_name }}</h3>
+            <p style="color: gray;">{{ contact.employee.position.title }}</p>
+            <p><strong>Обязанности:</strong><br> {{ contact.duties }}</p>
+            <p>📞 {{ contact.phone }}</p>
+            <p>✉️ {{ contact.email }}</p>
+        </div>
+    {% empty %}
+        <p>Контакты не найдены.</p>
+    {% endfor %}
+    </div>
+{% endblock %}

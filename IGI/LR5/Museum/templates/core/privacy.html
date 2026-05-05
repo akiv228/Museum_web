@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+
+{% block title %}Политика конфиденциальности{% endblock %}
+
+{% block content %}
+    {% if policy %}
+        <h1>{{ policy.title }}</h1>
+        <p style="color: gray;">Обновлено: {{ policy.updated_at|date:"d/m/Y" }}</p>
+        <div>{{ policy.content|linebreaks }}</div>
+    {% else %}
+        <h1>Политика конфиденциальности</h1>
+        <p>Страница находится в разработке.</p>
+    {% endif %}
+{% endblock %}

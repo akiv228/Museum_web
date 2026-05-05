@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+
+{% block title %}Вакансии{% endblock %}
+
+{% block content %}
+    <h1>Наши вакансии</h1>
+    {% for vac in vacancies %}
+        <div style="border-left: 4px solid #4CAF50; padding-left: 15px; margin-bottom: 20px;">
+            <h2>{{ vac.title }} — {{ vac.salary }} BYN</h2>
+            <p style="color: gray;">Опубликовано: {{ vac.created_at|date:"d/m/Y" }}</p>
+            <p>{{ vac.description|linebreaks }}</p>
+        </div>
+    {% empty %}
+        <p>Сейчас открытых вакансий нет.</p>
+    {% endfor %}
+{% endblock %}
