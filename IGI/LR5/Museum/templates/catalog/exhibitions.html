@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Выставки и экспозиции{% endblock %}
+
+{% block content %}
+    <h1>Текущие выставки</h1>
+    {% for exhibition in exhibitions %}
+        <div style="background: #fff; border: 1px solid #ccc; padding: 20px; margin-bottom: 30px; border-radius: 5px;">
+            <h2>{{ exhibition.title }}</h2>
+            <p style="color: gray;">Даты проведения: {{ exhibition.start_date|date:"d.m.Y" }} — {{ exhibition.end_date|date:"d.m.Y" }}</p>
+            <p>{{ exhibition.description }}</p>
+            
+            <h3>Экспонаты на выставке:</h3>
+            <div style="display: flex; flex-wrap: wrap; gap: 15px;">
+                {% for exhibit in exhibition.exhibits.all %}
+                    <div style="width: 150px; text-align: center;">
+                        {% if exhibit.photo %}
+                            <img src="{{ exhibit.photo.url }}" alt="{{ exhibit.name }}" style="width: 100%; height: 100px; object-fit: cover; border-radius: 4px;">
+                        {% endif %}
+                        <p style="font-size: 0.9em; margin-top: 5px;">{{ exhibit.name }}</p>
+                    </div>
+                {% empty %}
+                    <p>Экспонаты пока не добавлены.</p>
+                {% endfor %}
+            </div>
+        </div>
+    {% empty %}
+        <p>Выставок пока нет.</p>
+    {% endfor %}
+{% endblock %}

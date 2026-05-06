@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Залы музея{% endblock %}
+
+{% block content %}
+    <h1>Залы музея</h1>
+    
+    <table style="width: 100%; border-collapse: collapse;">
+        <tr style="background-color: #333; color: white;">
+            <th style="padding: 10px; text-align: left;">Номер</th>
+            <th style="padding: 10px; text-align: left;">Название зала</th>
+            <th style="padding: 10px; text-align: left;">Этаж</th>
+            <th style="padding: 10px; text-align: left;">Площадь (м²)</th>
+            <th style="padding: 10px; text-align: left;">Кол-во экспонатов</th>
+        </tr>
+        {% for hall in halls %}
+        <tr style="border-bottom: 1px solid #ccc;">
+            <td style="padding: 10px;">{{ hall.number }}</td>
+            <td style="padding: 10px;"><strong>{{ hall.name }}</strong></td>
+            <td style="padding: 10px;">{{ hall.floor }}</td>
+            <td style="padding: 10px;">{{ hall.area }}</td>
+            <td style="padding: 10px;">{{ hall.exhibits.count }} шт.</td>
+        </tr>
+        {% endfor %}
+    </table>
+{% endblock %}

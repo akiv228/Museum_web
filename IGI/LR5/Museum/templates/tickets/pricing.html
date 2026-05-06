@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}Стоимость и Промокоды{% endblock %}
+
+{% block content %}
+    <h1>Прайс-лист и Купоны</h1>
+    
+    <div style="display: flex; gap: 30px;">
+        <div style="flex: 2;">
+            <h2>Стоимость посещения</h2>
+            <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
+                <tr style="background-color: #333; color: white;">
+                    <th style="padding: 10px; text-align: left;">Услуга / Экскурсия</th>
+                    <th style="padding: 10px; text-align: left;">Базовая цена (Будние)</th>
+                </tr>
+                {% for exc in excursions %}
+                <tr style="border-bottom: 1px solid #ccc;">
+                    <td style="padding: 10px;">{{ exc.name }}</td>
+                    <td style="padding: 10px;">{{ exc.price }} BYN</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="2">Данные о ценах обновляются...</td></tr>
+                {% endfor %}
+            </table>
+            
+            <div style="background: #e8f4f8; padding: 15px; border-left: 4px solid #2196F3;">
+                <strong>Информация о скидках:</strong>
+                <ul style="margin-top: 10px; padding-left: 20px;">
+                    <li>В выходные дни стоимость билета увеличивается на 15%.</li>
+                    <li>Примените промокод при покупке билета в личном кабинете.</li>
+                </ul>
+            </div>
+            
+            <br>
+            {% if is_visitor %}
+                <a href="#" style="background: #4CAF50; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">Купить билет</a>
+            {% else %}
+                <p><a href="{% url 'login' %}">Войдите в аккаунт</a>, чтобы купить билет.</p>
+            {% endif %}
+        </div>
+
+        <div style="flex: 1; background: #fff3e0; padding: 20px; border-radius: 5px;">
+            <h2>Актуальные промокоды</h2>
+            {% for promo in promos %}
+                <div style="border: 2px dashed #ff9800; padding: 10px; text-align: center; margin-bottom: 15px; background: white;">
+                    <h3 style="margin: 0; color: #ff5722; letter-spacing: 2px;">{{ promo.code }}</h3>
+                    <p style="margin: 5px 0 0 0; font-weight: bold;">Скидка: {{ promo.discount_percent }}%</p>
+                    <p style="margin: 0; font-size: 0.8em; color: gray;">До {{ promo.valid_to|date:"d.m.Y" }}</p>
+                </div>
+            {% empty %}
+                <p>В данный момент активных промокодов нет.</p>
+            {% endfor %}
+        </div>
+    </div>
+{% endblock %}

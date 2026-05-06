@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Экспонаты музея{% endblock %}
+
+{% block content %}
+    <h1>Коллекция музея</h1>
+
+    <div style="background: #eee; padding: 15px; margin-bottom: 20px; border-radius: 5px;">
+        <form method="get" style="display: flex; gap: 15px; align-items: center;">
+            <input type="text" name="q" value="{{ query }}" placeholder="Поиск по названию, автору или типу..." style="flex: 1; padding: 8px;">
+            
+            <select name="sort" style="padding: 8px;">
+                <option value="name" {% if sort_by == 'name' %}selected{% endif %}>Название (А-Я)</option>
+                <option value="-name" {% if sort_by == '-name' %}selected{% endif %}>Название (Я-А)</option>
+                <option value="-received_at" {% if sort_by == '-received_at' %}selected{% endif %}>Сначала новые поступления</option>
+                <option value="received_at" {% if sort_by == 'received_at' %}selected{% endif %}>Сначала старые поступления</option>
+                <option value="-created_year" {% if sort_by == '-created_year' %}selected{% endif %}>Год создания (новые)</option>
+                <option value="created_year" {% if sort_by == 'created_year' %}selected{% endif %}>Год создания (древние)</option>
+            </select>
+            
+            <button type="submit" style="padding: 8px 15px;">Применить</button>
+            <a href="{% url 'catalog:exhibits' %}" style="padding: 8px; color: red; text-decoration: none;">Сбросить</a>
+        </form>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 20px;">
+    {% for item in exhibits %}
+        <div style="border: 1px solid #ccc; border-radius: 5px; width: 30%; padding: 10px; background: white;">
+            {% if item.photo %}
+                <img src="{{ item.photo.url }}" alt="{{ item.name }}" style="width: 100%; height: 200px; object-fit: cover; border-radius: 4px;">
+            {% else %}
+                <div style="width: 100%; height: 200px; background: #ddd; display: flex; align-items: center; justify-content: center;">Нет фото</div>
+            {% endif %}
+            
+            <h3 style="margin: 10px 0 5px 0;">{{ item.name }}</h3>
+            <p style="margin: 0; color: gray; font-size: 0.9em;">{{ item.art_type.name }}</p>
+            
+            <hr>
+            <p style="margin: 5px 0; font-size: 0.9em;"><strong>Автор:</strong> {{ item.author|default:"Неизвестен" }}</p>
+            <p style="margin: 5px 0; font-size: 0.9em;"><strong>Год:</strong> {{ item.created_year|default:"—" }}</p>
+            <p style="margin: 5px 0; font-size: 0.9em;"><strong>Где:</strong> {{ item.hall.name }} (Этаж {{ item.hall.floor }})</p>
+        </div>
+    {% empty %}
+        <p>По вашему запросу ничего не найдено.</p>
+    {% endfor %}
+    </div>
+{% endblock %}
