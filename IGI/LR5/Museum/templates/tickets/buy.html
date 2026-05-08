@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+{% block title %}Оформление билета{% endblock %}
+
+{% block content %}
+<h1>Оформление билета</h1>
+
+<div style="max-width: 560px;">
+
+    {# --- Заголовок: на что покупаем --- #}
+    <div style="background: #f0f4ff; border-left: 4px solid #2196F3;
+                padding: 14px 16px; border-radius: 0 4px 4px 0; margin-bottom: 20px;">
+        {% if exhibition %}
+            <strong>Выставка:</strong> {{ exhibition.title }}<br>
+            <span style="color: gray; font-size: 0.9em;">
+                Доступна с {{ exhibition.start_date|date:"d.m.Y" }} по {{ exhibition.end_date|date:"d.m.Y" }}
+            </span>
+        {% elif excursion %}
+            <strong>Бронирование экскурсии:</strong> {{ excursion.name }}<br>
+            <span style="color: gray; font-size: 0.9em;">
+                Гид: {{ excursion.guide.full_name }}
+            </span>
+        {% endif %}
+    </div>
+
+    {# --- Информационный блок о ценах и выходных --- #}
+    <div id="weekend-warning" style="background: #fff8e1; border-left: 4px solid #FFC107;
+                padding: 12px 16px; border-radius: 0 4px 4px 0; margin-bottom: 20px; display: none;">
+        ⚠️ На выбранную дату (выходной день) действует наценка 15%.
+    </div>
+
+
+    {# --- Вывод ошибок --- #}
+    {% if messages %}
+        {% for message in messages %}
+            <div style="padding: 10px 14px; margin-bottom: 16px; border-radius: 4px;
+                        {% if message.tags == 'warning' %}background: #fff3e0; border-left: 4px solid #FF9800;
+                        {% elif message.tags == 'error' %}background: #fdecea; border-left: 4px solid #f44336;
+                        {% else %}background: #e8f5e9; border-left: 4px solid #4CAF50;{% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    {# --- Форма --- #}
+    <form method="post" style="background: #fff; border: 1px solid #ddd; padding: 24px; border-radius: 6px;">
+        {% csrf_token %}
+
+        {% if exhibition %}
+        <div style="margin-bottom: 16px;">
+            <label style="display: block; font-weight: bold; margin-bottom: 6px;">{{ form.age_group.label }}</label>
+            {{ form.age_group }}
+            {% if form.age_group.errors %}<p style="color: red; font-size: 0.85em;">{{ form.age_group.errors|join:", " }}</p>{% endif %}
+        </div>
+        {% endif %}
+
+        <div style="margin-bottom: 16px;">
+            <label style="display: block; font-weight: bold; margin-bottom: 6px;">{{ form.visit_date.label }}</label>
+            {{ form.visit_date }}
+            {% if form.visit_date.errors %}<p style="color: red; font-size: 0.85em;">{{ form.visit_date.errors|join:", " }}</p>{% endif %}
+        </div>
+
+        <div style="margin-bottom: 24px;">
+            <label style="display: block; font-weight: bold; margin-bottom: 6px;">{{ form.promo.label }}</label>
+            {{ form.promo }}
+            {% if form.promo.errors %}<p style="color: red; font-size: 0.85em;">{{ form.promo.errors|join:", " }}</p>{% endif %}
+        </div>
+
+        <div style="background: #e3f2fd; padding: 16px; border-radius: 4px; margin-bottom: 24px; text-align: center;">
+            <span style="font-size: 1.1em; color: #555;">Итоговая стоимость к оплате:</span><br>
+            <strong style="font-size: 1.8em; color: #1565c0;"><span id="live-price">0.00</span> BYN</strong>
+            <div id="promo-notice" style="color: green; font-size: 0.9em; display: none;">Скидка применена!</div>
+        </div>
+
+        <button type="submit" style="background: #4CAF50; color: white; border: none; cursor: pointer; padding: 12px 24px; width: 100%; font-size: 1em; border-radius: 4px;">
+            Перейти к оплате
+        </button>
+    </form>
+
+    <div style="margin-top: 16px; font-size: 0.9em; color: gray;">
+        {% if exhibition %}<a href="{% url 'catalog:exhibitions' %}">← Вернуться к выставкам</a>
+        {% elif excursion %}<a href="{% url 'tours:list' %}">← Вернуться к списку экскурсий</a>{% endif %}
+    </div>
+
+</div>
+
+<script>
+    {% if exhibition %}
+        const priceAdult = parseFloat("{{ exhibition.price_adult|stringformat:'f' }}".replace(',','.'));
+        const priceChild = parseFloat("{{ exhibition.price_child|stringformat:'f' }}".replace(',','.'));
+        const isExh = true;
+    {% elif excursion %}
+        const priceFlat = parseFloat("{{ excursion.price|stringformat:'f' }}".replace(',','.'));
+        const isExh = false;
+    {% else %}
+        const isExh = false;
+    {% endif %}
+    
+    const validPromos = {{ promos_json|safe }};
+
+    function recalculate() {
+        let base = 0;
+        
+        if (isExh) {
+            let ageGroup = document.getElementById('id_age_group').value;
+            base = (ageGroup === 'AD') ? priceAdult : priceChild;
+        } else {
+            base = priceFlat;
+        }
+
+        let total = base;
+        let dateNode = document.getElementById('id_visit_date');
+        let warningNode = document.getElementById('weekend-warning');
+        
+        warningNode.style.display = 'none';
+
+        if (dateNode && dateNode.value) {
+            let d = new Date(dateNode.value);
+            if (d.getDay() === 0 || d.getDay() === 6) {
+                total = total * 1.15;
+                warningNode.style.display = 'block'; 
+            }
+        }
+
+        let promoCode = document.getElementById('id_promo').value.trim();
+        let promoNotice = document.getElementById('promo-notice');
+        promoNotice.style.display = 'none';
+
+        if (promoCode) {
+            let foundPromo = validPromos.find(p => p.code === promoCode);
+            if (foundPromo) {
+                let discount = foundPromo.discount_percent / 100.0;
+                total = total - (total * discount);
+                promoNotice.innerText = `Применена скидка: ${foundPromo.discount_percent}%`;
+                promoNotice.style.display = 'block';
+            }
+        }
+
+        document.getElementById('live-price').innerText = total.toFixed(2);
+    }
+
+    if(document.getElementById('id_age_group')) {
+        document.getElementById('id_age_group').addEventListener('change', recalculate);
+    }
+    document.getElementById('id_visit_date').addEventListener('change', recalculate);
+    document.getElementById('id_promo').addEventListener('input', recalculate);
+
+    recalculate();
+</script>
+{% endblock %}

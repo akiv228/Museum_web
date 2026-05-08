@@ -2,28 +2,74 @@
 {% block title %}Выставки и экспозиции{% endblock %}
 
 {% block content %}
-    <h1>Текущие выставки</h1>
-    {% for exhibition in exhibitions %}
-        <div style="background: #fff; border: 1px solid #ccc; padding: 20px; margin-bottom: 30px; border-radius: 5px;">
-            <h2>{{ exhibition.title }}</h2>
-            <p style="color: gray;">Даты проведения: {{ exhibition.start_date|date:"d.m.Y" }} — {{ exhibition.end_date|date:"d.m.Y" }}</p>
-            <p>{{ exhibition.description }}</p>
-            
-            <h3>Экспонаты на выставке:</h3>
-            <div style="display: flex; flex-wrap: wrap; gap: 15px;">
-                {% for exhibit in exhibition.exhibits.all %}
-                    <div style="width: 150px; text-align: center;">
-                        {% if exhibit.photo %}
-                            <img src="{{ exhibit.photo.url }}" alt="{{ exhibit.name }}" style="width: 100%; height: 100px; object-fit: cover; border-radius: 4px;">
-                        {% endif %}
-                        <p style="font-size: 0.9em; margin-top: 5px;">{{ exhibit.name }}</p>
-                    </div>
-                {% empty %}
-                    <p>Экспонаты пока не добавлены.</p>
-                {% endfor %}
+<h1>Текущие выставки</h1>
+
+{% for exhibition in exhibitions %}
+<div style="background: #fff; border: 1px solid #ccc; padding: 20px; margin-bottom: 30px; border-radius: 5px;">
+
+    <h2>{{ exhibition.title }}</h2>
+    <p style="color: gray;">
+        Даты проведения: {{ exhibition.start_date|date:"d.m.Y" }} — {{ exhibition.end_date|date:"d.m.Y" }}
+    </p>
+    <p>{{ exhibition.description }}</p>
+
+    <h3>Экспонаты на выставке:</h3>
+    <div style="display: flex; flex-wrap: wrap; gap: 15px;">
+        {% for exhibit in exhibition.exhibits.all %}
+            <div style="width: 150px; text-align: center;">
+                {% if exhibit.photo %}
+                    <img src="{{ exhibit.photo.url }}" alt="{{ exhibit.name }}"
+                         style="width: 100%; height: 100px; object-fit: cover; border-radius: 4px;">
+                {% endif %}
+                <p style="font-size: 0.9em; margin-top: 5px;">{{ exhibit.name }}</p>
             </div>
+        {% empty %}
+            <p>Экспонаты пока не добавлены.</p>
+        {% endfor %}
+    </div>
+
+    <div style="background: #f9f9f9; padding: 15px; border-radius: 4px; margin-top: 20px;">
+        <strong>Стоимость самостоятельного посещения:</strong><br>
+        Взрослый: {{ exhibition.price_adult }} BYN (будни)<br>
+        Детский: {{ exhibition.price_child }} BYN (будни)<br>
+        <small style="color: gray;">⚠ В выходные дни (сб/вс) стоимость увеличивается на 15%.</small>
+    </div>
+
+    <br>
+
+    {% if is_visitor %}
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <a href="{% url 'tickets:buy' %}?type=exh&id={{ exhibition.id }}"
+               style="background: #4CAF50; color: white; padding: 10px 16px;
+                      text-decoration: none; border-radius: 4px;">
+                🎟 Купить билет на самостоятельный осмотр
+            </a>
+            <a href="{% url 'tours:list' %}"
+               style="background: #2196F3; color: white; padding: 10px 16px;
+                      text-decoration: none; border-radius: 4px;">
+                🧭 Записаться на экскурсию с гидом
+            </a>
         </div>
-    {% empty %}
-        <p>Выставок пока нет.</p>
-    {% endfor %}
+
+    {% elif user.is_authenticated %}
+        {# Сотрудник — видит выставки, но не покупает билеты #}
+        <p style="font-size: 0.9em; color: gray;">
+            Покупка билетов доступна только для посетителей.
+        </p>
+
+    {% else %}
+        {# Незарегистрированный #}
+        <p style="font-size: 0.9em; color: gray;">
+            Для покупки билета
+            <a href="{% url 'login' %}">войдите</a>
+            или
+            <a href="{% url 'accounts:register' %}">зарегистрируйтесь</a>.
+        </p>
+    {% endif %}
+
+</div>
+{% empty %}
+    <p>Выставок пока нет.</p>
+{% endfor %}
+
 {% endblock %}

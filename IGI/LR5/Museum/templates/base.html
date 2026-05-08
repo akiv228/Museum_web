@@ -17,21 +17,23 @@
         <nav>
             <a href="{% url 'core:home' %}">Главная</a>
             <a href="{% url 'core:about' %}">О музее</a>
-            <a href="{% url 'catalog:exhibits' %}">Экспонаты</a>
-            <a href="{% url 'catalog:halls' %}">Залы</a>
-              <a href="{% url 'catalog:exhibitions' %}">Выставки</a> 
-            <a href="{% url 'tickets:pricing' %}">Цены и Билеты</a> 
-            <a href="{% url 'news:list' %}">Новости</a>
             <a href="{% url 'accounts:contacts' %}">Контакты</a>
             <a href="{% url 'core:vacancies' %}">Вакансии</a>
             <a href="{% url 'core:faq' %}">FAQ</a>
             <a href="{% url 'core:privacy' %}">Политика</a>
-            <a href="/admin/">Админ-панель</a>
+            <a href="{% url 'catalog:exhibitions' %}">Выставки</a>
+            <a href="{% url 'tours:list' %}">Экскурсии</a>
+            <a href="{% url 'catalog:exhibits' %}">Каталог экспонатов</a>
+            
+            <a href="{% url 'tickets:promos' %}">Промокоды</a>
+            
+            <a href="{% url 'news:list' %}">Новости</a>
             <a href="{% url 'reviews:list' %}">Отзывы</a>
+            <a href="/admin/">Админ-панель</a>
             
             <span style="margin-left: 30px; border-left: 1px solid white; padding-left: 15px;">
                 {% if user.is_authenticated %}
-                    Привет, {{ user.username }}! 
+                    <a href="{% url 'accounts:profile' %}" style="color: #4CAF50; font-weight: bold;">Личный кабинет</a>
                     <form action="{% url 'logout' %}" method="post" style="display:inline;">
                         {% csrf_token %}
                         <button type="submit" style="background: none; color: white; border: none; cursor: pointer; text-decoration: underline;">Выйти</button>

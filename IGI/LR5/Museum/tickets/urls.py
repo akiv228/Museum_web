@@ -4,5 +4,7 @@ from . import views
 app_name = "tickets"
 
 urlpatterns = [
-    re_path(r'^pricing/$', views.pricing_view, name='pricing'),
+    re_path(r'^promos/$', views.promos_view, name='promos'),
+    re_path(r'^buy/$', views.buy_ticket, name='buy'),
+
 ]

@@ -12,6 +12,7 @@ urlpatterns = [
     path("reviews/", include("reviews.urls")),
     path("catalog/", include("catalog.urls")),
     path("tickets/", include("tickets.urls")),
+    path("tours/", include("tours.urls")),
     
 ]
 

@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}Наши экскурсии{% endblock %}
+
+{% block content %}
+    <h1>Каталог экскурсий</h1>
+    
+    <div style="display: flex; flex-wrap: wrap; gap: 20px;">
+    {% for exc in excursions %}
+        <div style="background: white; border: 1px solid #ccc; border-radius: 5px; padding: 20px; width: 45%;">
+            <h2 style="margin-top: 0; color: #333;">{{ exc.name }}</h2>
+            
+            <p style="color: #555; line-height: 1.5;">{{ exc.description|linebreaksbr }}</p>
+            
+            <hr>
+            <p><strong>Экскурсовод:</strong> {{ exc.guide.full_name }}</p>
+            <p><strong>Где проходит:</strong> {% if exc.exhibition %}{{ exc.exhibition.title }}{% else %}По всему музею{% endif %}</p>
+            <p><strong>Макс. группа:</strong> {{ exc.group_size }} чел.</p>
+            <div style="background: #f9f9f9; padding: 15px; border-radius: 4px; margin-top: 15px;">
+                <strong>Единая стоимость заказа экскурсии на всю группу:</strong><br>
+                <span style="font-size: 1.3em; color: #e65100; font-weight: bold;">{{ exc.price }} BYN</span>
+                <br>
+                <small style="color: gray;">⚠ В выходные дни (сб/вс) стоимость увеличивается на 15%.</small>
+            </div>
+            
+            <br>
+            {% if is_visitor %}
+                <a href="{% url 'tickets:buy' %}?type=exc&id={{ exc.id }}" style="background: #2196F3; color: white; padding: 10px 16px; text-decoration: none; border-radius: 4px; display: inline-block;">Забронировать экскурсию</a>
+            {% else %}
+                <p style="font-size: 0.9em; color: gray;">Для бронирования <a href="{% url 'login' %}">войдите</a> как посетитель.</p>
+            {% endif %}
+        </div>
+    {% empty %}
+        <p>На данный момент экскурсий нет.</p>
+    {% endfor %}
+    </div>
+{% endblock %}

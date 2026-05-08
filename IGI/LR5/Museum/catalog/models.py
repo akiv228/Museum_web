@@ -57,6 +57,9 @@ class Exhibition(models.Model):
     exhibits = models.ManyToManyField(Exhibit, related_name="exhibitions", verbose_name=_("Экспонаты"))
     halls = models.ManyToManyField(Hall, related_name="exhibitions", verbose_name=_("Залы"))
 
+    price_adult = models.DecimalField(_("Цена входа (Взрослый), BYN"), max_digits=7, decimal_places=2, default=10.00)
+    price_child = models.DecimalField(_("Цена входа (Детский), BYN"), max_digits=7, decimal_places=2, default=5.00)
+
     class Meta:
         verbose_name = _("Выставка")
         verbose_name_plural = _("Выставки")
@@ -66,6 +69,6 @@ class Exhibition(models.Model):
         super().clean()
         if self.end_date < self.start_date:
             raise ValidationError(_("Дата окончания не может быть раньше даты начала."))
-
+        
     def __str__(self) -> str:
         return self.title

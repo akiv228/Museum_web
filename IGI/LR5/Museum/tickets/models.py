@@ -29,14 +29,21 @@ class PromoCode(models.Model):
     def __str__(self) -> str:
         return f"{self.code} (-{self.discount_percent}%)"
 
+
 class Ticket(models.Model):
     class DayType(models.TextChoices):
         WEEKDAY = "WD", _("Будний день")
         WEEKEND = "WE", _("Выходной день")
 
+    class AgeGroup(models.TextChoices):
+        CHILD = "CH", _("Ребенок")
+        ADULT = "AD", _("Взрослый")
+
     visitor = models.ForeignKey('accounts.Visitor', on_delete=models.CASCADE, related_name="tickets", verbose_name=_("Посетитель"))
     excursion = models.ForeignKey('tours.Excursion', on_delete=models.SET_NULL, null=True, blank=True, related_name="tickets", verbose_name=_("Экскурсия"))
-    visit_date = models.DateField(_("Дата посещения"))
+    exhibition = models.ForeignKey('catalog.Exhibition', on_delete=models.SET_NULL, null=True, blank=True, related_name="tickets", verbose_name=_("Выставка"))
+    age_group = models.CharField(_("Возрастная категория"), max_length=2, choices=AgeGroup.choices, default=AgeGroup.ADULT)
+    visit_date = models.DateField(_("Дата посещения"), null=True, blank=True)
     day_type = models.CharField(_("Тип дня"), max_length=2, choices=DayType.choices, default=DayType.WEEKDAY)
     price = models.DecimalField(_("Цена, BYN"), max_digits=7, decimal_places=2, validators=[MinValueValidator(0)])
     promo_code = models.ForeignKey(PromoCode, on_delete=models.SET_NULL, null=True, blank=True, related_name="tickets", verbose_name=_("Промокод"))
@@ -47,5 +54,13 @@ class Ticket(models.Model):
         verbose_name_plural = _("Билеты")
         ordering = ["-purchased_at"]
 
+    def clean(self):
+        if not self.excursion and not self.exhibition:
+            raise ValidationError("Выберите выставку ИЛИ экскурсию.")
+        if self.excursion and self.exhibition:
+            raise ValidationError("Билет не может быть одновременно на экскурсию и выставку.")
+
     def __str__(self) -> str:
-        return f"Билет #{self.pk} — на {self.visit_date:%d/%m/%Y}"
+        if self.excursion:
+            return f"Билет #{self.pk} на Экскурсию (Единый)"
+        return f"Билет #{self.pk} ({self.get_age_group_display()}) на Выставку"
