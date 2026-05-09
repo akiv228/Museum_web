@@ -15,7 +15,13 @@
         {% for hall in halls %}
         <tr style="border-bottom: 1px solid #ccc;">
             <td style="padding: 10px;">{{ hall.number }}</td>
-            <td style="padding: 10px;"><strong>{{ hall.name }}</strong></td>
+            <td style="padding: 10px;">
+                {% if is_staff %}
+                    <strong><a href="{% url 'catalog:hall-detail' hall.pk %}" style="color: #2196F3; text-decoration: none;">{{ hall.name }} ⚙️</a></strong>
+                {% else %}
+                    <strong>{{ hall.name }}</strong>
+                {% endif %}
+            </td>
             <td style="padding: 10px;">{{ hall.floor }}</td>
             <td style="padding: 10px;">{{ hall.area }}</td>
             <td style="padding: 10px;">{{ hall.exhibits.count }} шт.</td>

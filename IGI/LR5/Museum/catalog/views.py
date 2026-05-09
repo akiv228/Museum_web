@@ -2,11 +2,13 @@ from django.shortcuts import render
 from django.db.models import Q
 from django.core.exceptions import PermissionDenied
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.mixins import UserPassesTestMixin
+from django.views.generic import DetailView
 from .models import Exhibit, Hall, Exhibition 
+
 
 @login_required
 def exhibit_list(request):
-    
     if not (hasattr(request.user, 'employee') or request.user.is_superuser):
         raise PermissionDenied("Доступ к каталогу экспонатов разрешен только персоналу музея.")
 
@@ -36,14 +38,48 @@ def exhibit_list(request):
 
 def hall_list(request):
     halls = Hall.objects.prefetch_related('exhibits').all()
-    return render(request, 'catalog/halls.html', {'halls': halls})
+    is_staff = request.user.is_authenticated and (hasattr(request.user, 'employee') or request.user.is_superuser)
+    
+    return render(request, 'catalog/halls.html', {
+        'halls': halls,
+        'is_staff': is_staff
+    })
 
 
 def exhibition_list(request):
     exhibitions = Exhibition.objects.prefetch_related('exhibits').all()
+    
     is_visitor = request.user.is_authenticated and hasattr(request.user, 'visitor')
+    is_staff = request.user.is_authenticated and (hasattr(request.user, 'employee') or request.user.is_superuser)
     
     return render(request, 'catalog/exhibitions.html', {
         'exhibitions': exhibitions,
-        'is_visitor': is_visitor 
+        'is_visitor': is_visitor,
+        'is_staff': is_staff
     })
+
+class ExhibitDetailView(UserPassesTestMixin, DetailView):
+    model = Exhibit
+    template_name = 'catalog/exhibit_detail.html'
+    context_object_name = 'exhibit'
+
+    def test_func(self):
+        return self.request.user.is_authenticated and (hasattr(self.request.user, 'employee') or self.request.user.is_superuser)
+
+
+class HallDetailView(UserPassesTestMixin, DetailView):
+    model = Hall
+    template_name = 'catalog/hall_detail.html'
+    context_object_name = 'hall'
+
+    def test_func(self):
+        return self.request.user.is_authenticated and (hasattr(self.request.user, 'employee') or self.request.user.is_superuser)
+
+
+class ExhibitionDetailView(UserPassesTestMixin, DetailView):
+    model = Exhibition
+    template_name = 'catalog/exhibition_detail.html'
+    context_object_name = 'exhibition'
+
+    def test_func(self):
+        return self.request.user.is_authenticated and (hasattr(self.request.user, 'employee') or self.request.user.is_superuser)

@@ -7,7 +7,13 @@
 {% for exhibition in exhibitions %}
 <div style="background: #fff; border: 1px solid #ccc; padding: 20px; margin-bottom: 30px; border-radius: 5px;">
 
-    <h2>{{ exhibition.title }}</h2>
+    <h2>
+        {{ exhibition.title }}
+        {% if is_staff %}
+            <a href="{% url 'catalog:exhibition-detail' exhibition.pk %}" style="font-size: 0.5em; background: #FF9800; color: white; padding: 5px 10px; border-radius: 4px; text-decoration: none; margin-left: 15px; vertical-align: middle;">⚙️ Служебная инфо</a>
+        {% endif %}
+    </h2>
+    
     <p style="color: gray;">
         Даты проведения: {{ exhibition.start_date|date:"d.m.Y" }} — {{ exhibition.end_date|date:"d.m.Y" }}
     </p>
@@ -20,6 +26,8 @@
                 {% if exhibit.photo %}
                     <img src="{{ exhibit.photo.url }}" alt="{{ exhibit.name }}"
                          style="width: 100%; height: 100px; object-fit: cover; border-radius: 4px;">
+                {% else %}
+                    <div style="width: 100%; height: 100px; background: #eee; display: flex; align-items: center; justify-content: center; color: gray; font-size: 0.8em; border-radius: 4px;">Нет фото</div>
                 {% endif %}
                 <p style="font-size: 0.9em; margin-top: 5px;">{{ exhibit.name }}</p>
             </div>

@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}{{ exhibition.title }}{% endblock %}
+
+{% block content %}
+    <a href="{% url 'catalog:exhibitions' %}">← Все выставки</a>
+    <hr>
+    
+    <h1>{{ exhibition.title }}</h1>
+    <p style="color: gray; font-size: 1.1em;">
+        📅 Даты проведения: {{ exhibition.start_date|date:"d.m.Y" }} — {{ exhibition.end_date|date:"d.m.Y" }}
+    </p>
+    
+    <div style="font-size: 1.1em; line-height: 1.6; margin-bottom: 30px;">
+        {{ exhibition.description|linebreaks }}
+    </div>
+
+    <!-- БЛОК С ЦЕНАМИ -->
+    <div style="background: #fff8e1; border-left: 5px solid #FFC107; padding: 15px; margin-bottom: 30px; display: flex; gap: 40px; align-items: center;">
+        <div>
+            <h3 style="margin-top: 0;">Стоимость билетов</h3>
+            <p style="margin: 5px 0;">Взрослый билет: <strong>{{ exhibition.price_adult }} BYN</strong> (будни)</p>
+            <p style="margin: 5px 0;">Детский билет: <strong>{{ exhibition.price_child }} BYN</strong> (будни)</p>
+            <p style="margin: 5px 0; color: #d84315; font-size: 0.9em;">В выходные дни стоимость увеличивается на 15%.</p>
+        </div>
+        <div>
+            {% if is_visitor %}
+                <a href="{% url 'tickets:buy' %}?type=exh&id={{ exhibition.id }}" style="background: #4CAF50; color: white; padding: 12px 20px; text-decoration: none; border-radius: 5px; font-weight: bold;">🎟 Оформить билет</a>
+            {% elif not user.is_authenticated %}
+                <p style="font-size: 0.9em; color: gray;">Для покупки билета <a href="{% url 'login' %}">войдите</a> или <a href="{% url 'accounts:register' %}">зарегистрируйтесь</a>.</p>
+            {% endif %}
+        </div>
+    </div>
+
+   
+    <h2>Представленные экспонаты</h2>
+    <div style="display: flex; flex-wrap: wrap; gap: 20px; margin-bottom: 30px;">
+        {% for exhibit in exhibition.exhibits.all %}
+            <div style="border: 1px solid #ddd; padding: 10px; width: 220px; border-radius: 5px; background: white;">
+                {% if exhibit.photo %}
+                    <img src="{{ exhibit.photo.url }}" alt="{{ exhibit.name }}" style="width: 100%; height: 140px; object-fit: cover; border-radius: 4px;">
+                {% else %}
+                    <div style="width: 100%; height: 140px; background: #eee; display: flex; align-items: center; justify-content: center; color: gray; border-radius: 4px;">Нет фото</div>
+                {% endif %}
+                <h4 style="margin: 10px 0 5px 0;">{{ exhibit.name }}</h4>
+                <p style="margin: 0; font-size: 0.85em; color: gray;">Вид: {{ exhibit.art_type.name }}</p>
+                <p style="margin: 5px 0 0 0; font-size: 0.85em;">Автор: {{ exhibit.author|default:"Неизвестен" }}</p>
+                
+                {# Если пользователь - персонал, даем ссылку на полную инфу #}
+                {% if user.is_authenticated and user.employee or user.is_superuser %}
+                    <a href="{% url 'catalog:exhibit-detail' exhibit.pk %}" style="display: block; margin-top: 10px; font-size: 0.85em; color: #2196F3;">Инфо (Служебное)</a>
+                {% endif %}
+            </div>
+        {% empty %}
+            <p>Список экспонатов для данной выставки пока формируется.</p>
+        {% endfor %}
+    </div>
+
+    <h3>Залы проведения:</h3>
+    <ul>
+        {% for hall in exhibition.halls.all %}
+            <li><a href="{% url 'catalog:hall-detail' hall.pk %}">Зал №{{ hall.number }} — {{ hall.name }} (Этаж {{ hall.floor }})</a></li>
+        {% empty %}
+            <li>Залы пока не определены.</li>
+        {% endfor %}
+    </ul>
+{% endblock %}

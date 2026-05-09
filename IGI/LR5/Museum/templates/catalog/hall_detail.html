@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Зал: {{ hall.name }}{% endblock %}
+
+{% block content %}
+    <a href="{% url 'catalog:halls' %}">← Назад к списку залов</a>
+    <hr>
+    
+    <h1>Зал №{{ hall.number }}: {{ hall.name }}</h1>
+    
+    <div style="background: #e3f2fd; padding: 15px; border-radius: 5px; width: 300px; margin-bottom: 30px;">
+        <p><strong>Этаж:</strong> {{ hall.floor }}</p>
+        <p><strong>Площадь:</strong> {{ hall.area }} м²</p>
+        <p><strong>Количество экспонатов:</strong> {{ hall.exhibits.count }}</p>
+    </div>
+
+    <h3>Список экспонатов в этом зале:</h3>
+    <table style="width: 100%; border-collapse: collapse; background: white;">
+        <tr style="background-color: #333; color: white;">
+            <th style="padding: 10px; text-align: left;">Название</th>
+            <th style="padding: 10px; text-align: left;">Вид искусства</th>
+            <th style="padding: 10px; text-align: left;">Куратор</th>
+        </tr>
+        {% for exhibit in hall.exhibits.all %}
+        <tr style="border-bottom: 1px solid #ccc;">
+            <td style="padding: 10px;">
+                <a href="{% url 'catalog:exhibit-detail' exhibit.pk %}">{{ exhibit.name }}</a>
+            </td>
+            <td style="padding: 10px;">{{ exhibit.art_type.name }}</td>
+            <td style="padding: 10px;">{{ exhibit.curator.full_name|default:"-" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="3" style="padding: 15px;">В этом зале пока нет экспонатов.</td></tr>
+        {% endfor %}
+    </table>
+{% endblock %}

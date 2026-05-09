@@ -23,6 +23,7 @@
             <a href="{% url 'core:privacy' %}">Политика</a>
             <a href="{% url 'catalog:exhibitions' %}">Выставки</a>
             <a href="{% url 'tours:list' %}">Экскурсии</a>
+            <a href="{% url 'catalog:halls' %}">Залы</a>
             
             {% if user.is_authenticated and user.employee or user.is_superuser %}
                 <a href="{% url 'catalog:exhibits' %}" style="color: #ff9800;">Каталог экспонатов</a>

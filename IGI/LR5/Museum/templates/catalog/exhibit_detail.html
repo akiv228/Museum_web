@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}Экспонат: {{ exhibit.name }}{% endblock %}
+
+{% block content %}
+    <a href="{% url 'catalog:exhibits' %}">← Вернуться к списку экспонатов</a>
+    <hr>
+    
+    <div style="display: flex; gap: 30px; margin-top: 20px;">
+        <div style="flex: 1;">
+            {% if exhibit.photo %}
+                <img src="{{ exhibit.photo.url }}" alt="{{ exhibit.name }}" style="width: 100%; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
+            {% else %}
+                <div style="width: 100%; height: 300px; background: #ddd; display: flex; align-items: center; justify-content: center; border-radius: 8px;">Фото отсутствует</div>
+            {% endif %}
+        </div>
+        
+        <div style="flex: 2;">
+            <h1 style="margin-top: 0;">{{ exhibit.name }}</h1>
+            <p style="font-size: 1.2em; color: #1976D2; font-weight: bold;">Вид искусства: {{ exhibit.art_type.name }}</p>
+            
+            <div style="background: #f1f8e9; padding: 15px; border-left: 4px solid #8BC34A; margin-bottom: 20px;">
+                <p style="margin: 5px 0;"><strong>Автор:</strong> {{ exhibit.author|default:"Неизвестен" }}</p>
+                <p style="margin: 5px 0;"><strong>Год создания:</strong> {{ exhibit.created_year|default:"Не указан" }}</p>
+                <p style="margin: 5px 0;"><strong>Дата поступления в музей:</strong> {{ exhibit.received_at|date:"d M Y" }}</p>
+            </div>
+            
+            <h3>Расположение</h3>
+            <p><strong>Зал:</strong> <a href="{% url 'catalog:hall-detail' exhibit.hall.pk %}">{{ exhibit.hall.name }}</a> (Этаж {{ exhibit.hall.floor }})</p>
+            <p><strong>Куратор (Смотрящий):</strong> 
+                {% if exhibit.curator %}
+                    {{ exhibit.curator.full_name }}
+                {% else %}
+                    <span style="color: red;">Не назначен</span>
+                {% endif %}
+            </p>
+
+            <h3>Описание экспоната</h3>
+            <p style="line-height: 1.6;">{{ exhibit.description|default:"Подробное описание пока не добавлено."|linebreaks }}</p>
+        </div>
+    </div>
+{% endblock %}
