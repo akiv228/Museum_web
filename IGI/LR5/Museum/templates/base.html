@@ -23,10 +23,12 @@
             <a href="{% url 'core:privacy' %}">Политика</a>
             <a href="{% url 'catalog:exhibitions' %}">Выставки</a>
             <a href="{% url 'tours:list' %}">Экскурсии</a>
-            <a href="{% url 'catalog:exhibits' %}">Каталог экспонатов</a>
+            
+            {% if user.is_authenticated and user.employee or user.is_superuser %}
+                <a href="{% url 'catalog:exhibits' %}" style="color: #ff9800;">Каталог экспонатов</a>
+            {% endif %}
             
             <a href="{% url 'tickets:promos' %}">Промокоды</a>
-            
             <a href="{% url 'news:list' %}">Новости</a>
             <a href="{% url 'reviews:list' %}">Отзывы</a>
             <a href="/admin/">Админ-панель</a>

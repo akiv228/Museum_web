@@ -1,13 +1,20 @@
 from django.shortcuts import render
 from django.db.models import Q
+from django.core.exceptions import PermissionDenied
+from django.contrib.auth.decorators import login_required
 from .models import Exhibit, Hall, Exhibition 
 
+@login_required
 def exhibit_list(request):
+    
+    if not (hasattr(request.user, 'employee') or request.user.is_superuser):
+        raise PermissionDenied("Доступ к каталогу экспонатов разрешен только персоналу музея.")
+
     query = request.GET.get('q', '')
     sort_by = request.GET.get('sort', 'name') 
-    exhibits = Exhibit.objects.select_related('art_type', 'hall').all()
 
-    # поиск
+    exhibits = Exhibit.objects.select_related('art_type', 'hall', 'curator').all()
+
     if query:
         exhibits = exhibits.filter(
             Q(name__icontains=query) |         
@@ -34,7 +41,6 @@ def hall_list(request):
 
 def exhibition_list(request):
     exhibitions = Exhibition.objects.prefetch_related('exhibits').all()
-    
     is_visitor = request.user.is_authenticated and hasattr(request.user, 'visitor')
     
     return render(request, 'catalog/exhibitions.html', {
