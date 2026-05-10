@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load tz %} 
 {% block title %}Отзывы{% endblock %}
 {% block content %}
     <h1>Отзывы посетителей</h1>
@@ -16,12 +17,16 @@
         <p><a href="{% url 'login' %}">Войдите</a> или <a href="{% url 'accounts:register' %}">зарегистрируйтесь</a>, чтобы оставить отзыв.</p>
     {% endif %}
 
-    {% for r in reviews %}
+     {% for r in reviews %}
         <div style="border-bottom: 1px solid #ccc; padding-bottom: 15px; margin-bottom: 15px;">
             <strong>{{ r.visitor.first_name }} {{ r.visitor.last_name }}</strong> 
             <span style="color: gold; font-size: 1.2em;">{{ r.get_rating_display }}</span>
-            <span style="color: gray; font-size: 0.8em; margin-left: 10px;">{{ r.created_at|date:"d.m.Y H:i" }}</span>
             <p>{{ r.text }}</p>
+            
+            <p style="font-size: 0.8em; color: gray; margin: 5px 0 0 0;">
+                Добавлено (Местное): {{ r.created_at|localtime|date:"d/m/Y H:i" }} | 
+                Добавлено (UTC): {{ r.created_at|utc|date:"d/m/Y H:i" }}
+            </p>
         </div>
     {% empty %}
         <p>Отзывов пока нет.</p>

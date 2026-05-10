@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load tz %} 
 
 {% block title %}{{ article.title }}{% endblock %}
 
@@ -6,12 +7,15 @@
     <a href="{% url 'news:list' %}">← Назад к новостям</a>
     <hr>
     <h1>{{ article.title }}</h1>
-    <p style="color: gray;">
-        Опубликовано: {{ article.published_at|date:"d/m/Y" }} 
-        {% if article.author %}| Автор: {{ article.author.full_name }}{% endif %}
-    </p>
+    
+    <div style="background: #f0f0f0; padding: 10px; margin-bottom: 20px; font-family: monospace; font-size: 0.9em; border-radius: 4px;">
+        Опубликовано (Местное время): <strong>{{ article.published_at|localtime|date:"d/m/Y H:i" }}</strong><br>
+        Опубликовано (UTC): <strong style="color: gray;">{{ article.published_at|utc|date:"d/m/Y H:i" }}</strong>
+        {% if article.author %}<br><br>Автор: <strong>{{ article.author.full_name }}</strong>{% endif %}
+    </div>
+
     {% if article.image %}
-        <img src="{{ article.image.url }}" alt="img" style="max-width: 500px; display: block; margin-bottom: 20px;">
+        <img src="{{ article.image.url }}" alt="img" style="max-width: 500px; display: block; margin-bottom: 20px; border-radius: 4px;">
     {% endif %}
     <div style="font-size: 16px; line-height: 1.6;">
         {{ article.content|linebreaks }}

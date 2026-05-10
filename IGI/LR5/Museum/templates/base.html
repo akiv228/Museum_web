@@ -4,13 +4,25 @@
     <meta charset="UTF-8">
     <title>{% block title %}Музей{% endblock %}</title>
     <style>
-        body { font-family: Arial, sans-serif; margin: 0; padding: 0; background-color: #f9f9f9; }
+        body { font-family: Arial, sans-serif; margin: 0; padding: 0; background-color: #f9f9f9; display: flex; flex-direction: column; min-height: 100vh; }
         header { background-color: #333; padding: 15px; color: white; }
         nav a { color: white; margin-right: 15px; text-decoration: none; }
         nav a:hover { text-decoration: underline; }
-        main { padding: 20px; max-width: 1000px; margin: auto; background: white; min-height: 80vh; }
-        footer { text-align: center; padding: 10px; background-color: #ddd; margin-top: 20px; }
+        main { padding: 20px; max-width: 1000px; margin: auto; background: white; flex: 1; width: 100%; box-sizing: border-box; }
+        footer { background-color: #333; color: #ddd; padding: 20px; display: flex; justify-content: space-around; align-items: flex-start; margin-top: auto; }
+        .calendar-box { background: #fff; color: #333; padding: 10px; border-radius: 5px; font-family: monospace; font-size: 14px; line-height: 1.2; }
     </style>
+
+    <script>
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        if (document.cookie.indexOf("django_timezone=" + tz) === -1) {
+            document.cookie = "django_timezone=" + tz + "; path=/; max-age=31536000";
+            if (!document.cookie.includes("tz_reloaded")) {
+                document.cookie = "tz_reloaded=1; path=/; max-age=5";
+                location.reload(); 
+            }
+        }
+    </script>
 </head>
 <body>
     <header>
@@ -55,7 +67,15 @@
     </main>
 
     <footer>
-        <p>© 2026 Музей. Лабораторная работа.</p>
+        <div>
+            <p>© 2026 Музей. Лабораторная работа.</p>
+            <p><strong>Ваш часовой пояс:</strong> <span style="color:#4CAF50;">{{ user_timezone }}</span></p>
+            <p><strong>Текущая дата:</strong> {{ current_date_local|date:"d/m/Y" }}</p>
+        </div>
+        <div>
+            <strong>Календарь на текущий месяц:</strong>
+            <pre class="calendar-box">{{ text_calendar }}</pre>
+        </div>
     </footer>
 </body>
 </html>
