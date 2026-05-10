@@ -4,18 +4,51 @@
 
 {% block content %}
     <h1>Добро пожаловать в наш Музей!</h1>
-    
-    <h2>Последняя новость:</h2>
-    {% if news %}
-        <div style="border: 1px solid #ccc; padding: 15px; border-radius: 5px;">
-            <h3>{{ news.title }}</h3>
-            <p><i>{{ news.published_at|date:"d/m/Y" }}</i></p>
-            <p><strong>{{ news.summary }}</strong></p>
-            {% if news.image %}
-                <img src="{{ news.image.url }}" alt="news_image" style="max-width: 300px;">
+
+    <div style="display: flex; gap: 30px; flex-wrap: wrap;">
+        
+        <div style="flex: 2; min-width: 300px;">
+            <h2>Последняя новость:</h2>
+            {% if news %}
+                <div style="border: 1px solid #ccc; padding: 15px; border-radius: 5px; background: white;">
+                    <h3>{{ news.title }}</h3>
+                    <p style="color: gray;"><i>{{ news.published_at|date:"d/m/Y" }}</i></p>
+                    <p><strong>{{ news.summary }}</strong></p>
+                    {% if news.image %}
+                        <img src="{{ news.image.url }}" alt="news_image" style="max-width: 100%; border-radius: 4px;">
+                    {% endif %}
+                </div>
+            {% else %}
+                <p>Новостей пока нет.</p>
             {% endif %}
         </div>
-    {% else %}
-        <p>Новостей пока нет.</p>
-    {% endif %}
+        <div style="flex: 1; min-width: 300px;">
+            {% if user.is_authenticated %}
+                <h2>Шедевр дня (Met Museum)</h2>
+                {% if masterpiece %}
+                    <div style="background: #e3f2fd; padding: 20px; border-radius: 8px; border: 1px solid #90caf9; text-align: center;">
+                        
+                        {% if masterpiece.image %}
+                            <img src="{{ masterpiece.image }}" alt="{{ masterpiece.title }}" style="width: 100%; max-height: 250px; object-fit: contain; border-radius: 4px; background: white; padding: 5px;">
+                        {% endif %}
+                        
+                        <h3 style="margin: 15px 0 5px 0;">{{ masterpiece.title }}</h3>
+                        <p style="margin: 0; font-weight: bold; color: #333;">{{ masterpiece.artist }}</p>
+                        <p style="margin: 5px 0 15px 0; color: gray; font-size: 0.9em;">Год: {{ masterpiece.date }}</p>
+                        
+                        <a href="{{ masterpiece.url }}" target="_blank" style="background: #1976D2; color: white; padding: 8px 15px; text-decoration: none; border-radius: 4px; font-size: 0.9em;">Смотреть оригинал</a>
+                    </div>
+                {% else %}
+                    <p style="color: gray;">Не удалось загрузить шедевр дня.</p>
+                {% endif %}
+            {% else %}
+                <div style="background: #f5f5f5; padding: 20px; border-radius: 8px; text-align: center; border: 1px dashed #ccc;">
+                    <h2 style="margin-top:0;">Шедевр дня</h2>
+                    <p style="font-size: 3em; margin: 10px 0;">🖼️</p>
+                    <p style="color: gray;">Авторизуйтесь, чтобы каждый день видеть случайный мировой шедевр из Метрополитен-музея (Нью-Йорк).</p>
+                    <a href="{% url 'login' %}" style="display: inline-block; background: #333; color: white; padding: 8px 15px; text-decoration: none; border-radius: 4px;">Войти</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
 {% endblock %}

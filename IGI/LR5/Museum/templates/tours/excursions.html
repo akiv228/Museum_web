@@ -18,6 +18,13 @@
             <div style="background: #f9f9f9; padding: 15px; border-radius: 4px; margin-top: 15px;">
                 <strong>Единая стоимость заказа экскурсии на всю группу:</strong><br>
                 <span style="font-size: 1.3em; color: #e65100; font-weight: bold;">{{ exc.price }} BYN</span>
+                
+                {% if user.is_authenticated %}
+                    <span style="color: gray; font-size: 0.9em; margin-left: 10px;">
+                        (~ {{ exc.usd_price }} $ / {{ exc.eur_price }} €)
+                    </span>
+                {% endif %}
+                
                 <br>
                 <small style="color: gray;">⚠ В выходные дни (сб/вс) стоимость увеличивается на 15%.</small>
             </div>

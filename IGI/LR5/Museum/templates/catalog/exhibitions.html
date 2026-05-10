@@ -38,8 +38,19 @@
 
     <div style="background: #f9f9f9; padding: 15px; border-radius: 4px; margin-top: 20px;">
         <strong>Стоимость самостоятельного посещения:</strong><br>
-        Взрослый: {{ exhibition.price_adult }} BYN (будни)<br>
-        Детский: {{ exhibition.price_child }} BYN (будни)<br>
+        
+        Взрослый: {{ exhibition.price_adult }} BYN (будни)
+        {% if user.is_authenticated %}
+            <span style="color: gray; font-size: 0.85em; margin-left: 5px;">(~ {{ exhibition.adult_usd }} $ / {{ exhibition.adult_eur }} €)</span>
+        {% endif %}
+        <br>
+        
+        Детский: {{ exhibition.price_child }} BYN (будни)
+        {% if user.is_authenticated %}
+            <span style="color: gray; font-size: 0.85em; margin-left: 5px;">(~ {{ exhibition.child_usd }} $ / {{ exhibition.child_eur }} €)</span>
+        {% endif %}
+        <br>
+        
         <small style="color: gray;">⚠ В выходные дни (сб/вс) стоимость увеличивается на 15%.</small>
     </div>
 

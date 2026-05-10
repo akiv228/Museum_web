@@ -1,11 +1,19 @@
 from django.shortcuts import render
 from .models import CompanyInfo, FAQ, Vacancy, PrivacyPolicy
 from news.models import News  
-
+from .api_utils import get_met_masterpiece 
 
 def home(request):
     latest_news = News.objects.first() 
-    return render(request, "core/home.html", {"news": latest_news})
+    
+    masterpiece = None
+    if request.user.is_authenticated:
+        masterpiece = get_met_masterpiece()
+
+    return render(request, "core/home.html", {
+        "news": latest_news,
+        "masterpiece": masterpiece
+    })
 
 def about(request):
     info = CompanyInfo.objects.first()
