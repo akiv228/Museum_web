@@ -1,14 +1,16 @@
-import datetime
 import json
 from decimal import Decimal
+from datetime import timedelta
+
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from django.utils import timezone
+
 from .models import PromoCode, Ticket
 from tours.models import Excursion
 from catalog.models import Exhibition
 from .forms import TicketBuyForm
-from django.utils import timezone
 
 
 def promos_view(request):
@@ -115,3 +117,19 @@ def _ctx(form, exhibition, excursion):
         'excursion': excursion,
         'promos_json': json.dumps(promos_data),
     }
+
+
+@login_required
+def cancel_ticket(request, pk):
+    ticket = get_object_or_404(Ticket, pk=pk, visitor=request.user.visitor)
+    
+    today = timezone.localdate()
+    cancellation_deadline = ticket.visit_date - timedelta(days=1)
+
+    if today < cancellation_deadline:
+        ticket.delete()
+        messages.success(request, f"Билет №{pk} успешно отменен. Средства будут возвращены банком")
+    else:
+        messages.error(request, "Отмена невозможна: до мероприятия осталось менее 24 часов.")
+    
+    return redirect('accounts:profile')

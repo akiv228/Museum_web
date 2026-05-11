@@ -48,10 +48,10 @@
             <a href="{% url 'tickets:promos' %}">Промокоды</a>
             <a href="{% url 'news:list' %}">Новости</a>
             <a href="{% url 'reviews:list' %}">Отзывы</a>
-            <a href="/admin/">Админ-панель</a>
+            <!-- <a href="/admin/">Админ-панель</a> -->
             
             <span style="margin-left: 30px; border-left: 1px solid white; padding-left: 15px;">
-                {% if user.is_authenticated %}
+                {% if user.is_authenticated and user.employee or  user.visitor%}
                     <a href="{% url 'accounts:profile' %}" style="color: #4CAF50; font-weight: bold;">Личный кабинет</a>
                     <form action="{% url 'logout' %}" method="post" style="display:inline;">
                         {% csrf_token %}

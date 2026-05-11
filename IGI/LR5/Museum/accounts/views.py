@@ -1,15 +1,17 @@
+from datetime import timedelta
+
+from django.contrib import messages
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.utils import timezone
 from django.db.models import Q
 
+from .forms import EmployeeAdminForm
 from .forms import VisitorRegistrationForm
 from tickets.models import Ticket
 from .models import Employee
 
-from django.contrib import messages
-from .forms import EmployeeAdminForm
 
 def contacts_list(request):
     query = request.GET.get('q', '')
@@ -52,10 +54,18 @@ def register_visitor(request):
         form = VisitorRegistrationForm()
     return render(request, 'accounts/register.html', {'form': form})
 
+
 @login_required
 def profile_view(request):
     if hasattr(request.user, 'visitor'):
-        tickets = Ticket.objects.filter(visitor=request.user.visitor).select_related('excursion', 'exhibition', 'promo_code')
+        today = timezone.localdate()
+        cancel_threshold = today + timedelta(days=1)
+        
+        tickets = Ticket.objects.filter(visitor=request.user.visitor).select_related('excursion', 'exhibition')
+        
+        for t in tickets:
+            t.can_be_cancelled = t.visit_date > cancel_threshold
+
         return render(request, 'accounts/profile_visitor.html', {'tickets': tickets})
     elif hasattr(request.user, 'employee'):
         employee = request.user.employee
