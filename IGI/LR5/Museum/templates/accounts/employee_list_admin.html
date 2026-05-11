@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}Список персонала (Admin){% endblock %}
+
+{% block content %}
+    <h1 style="color: #d32f2f;">👥 Управление персоналом</h1>
+    <p style="color: gray;">Здесь отображаются все сотрудники музея. <strong>Нажмите на ФИО</strong>, чтобы просмотреть подробный профиль.</p>
+    
+    <div style="background: #eee; padding: 15px; margin-bottom: 20px; border-radius: 5px;">
+        <form method="get" style="display: flex; gap: 15px; align-items: center; flex-wrap: wrap;">
+            <input type="text" name="q" value="{{ query }}" placeholder="Поиск по ФИО или должности..." style="flex: 1; padding: 8px; min-width: 200px;">
+            <input type="number" name="floor" value="{{ floor }}" placeholder="Этаж зала..." style="width: 120px; padding: 8px;">
+            
+            <select name="sort" style="padding: 8px;">
+                <option value="last_name" {% if sort_by == 'last_name' %}selected{% endif %}>ФИО (А-Я)</option>
+                <option value="-last_name" {% if sort_by == '-last_name' %}selected{% endif %}>ФИО (Я-А)</option>
+                <option value="position__title" {% if sort_by == 'position__title' %}selected{% endif %}>Должность (А-Я)</option>
+            </select>
+            
+            <button type="submit" style="padding: 8px 15px; background: #4CAF50; color: white; border: none; border-radius: 4px; cursor: pointer;">Найти</button>
+            <a href="{% url 'accounts:employee-list' %}" style="padding: 8px; color: #d32f2f; text-decoration: none;">Сбросить</a>
+        </form>
+    </div>
+
+    <table style="width: 100%; border-collapse: collapse; background: white; margin-top: 20px;">
+        <tr style="background-color: #333; color: white;">
+            <th style="padding: 10px; text-align: left; width: 60px;">Фото</th>
+            <th style="padding: 10px; text-align: left;">ФИО</th>
+            <th style="padding: 10px; text-align: left;">Должность</th>
+            <th style="padding: 10px; text-align: left;">Закрепленный зал</th>
+        </tr>
+        {% for emp in employees %}
+        <tr style="border-bottom: 1px solid #ccc;">
+            <td style="padding: 10px;">
+                {% if emp.photo %}
+                    <img src="{{ emp.photo.url }}" alt="фото" style="width: 50px; height: 50px; border-radius: 50%; object-fit: cover;">
+                {% else %}
+                    <div style="width: 50px; height: 50px; border-radius: 50%; background: #eee; display: flex; align-items: center; justify-content: center; font-size: 0.8em; color: gray;">Нет</div>
+                {% endif %}
+            </td>
+            
+            <td style="padding: 10px; font-size: 1.1em;">
+                <a href="{% url 'accounts:employee-detail' emp.pk %}" style="color: #1976D2; font-weight: bold; text-decoration: none;">
+                    {{ emp.full_name }}
+                </a>
+            </td>
+            
+            <td style="padding: 10px;">{{ emp.position.title }}</td>
+            <td style="padding: 10px;">{{ emp.hall.name|default:"—" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" style="padding: 15px; text-align: center;">Сотрудников пока нет.</td></tr>
+        {% endfor %}
+    </table>
+{% endblock %}

@@ -3,22 +3,9 @@ from django.utils import timezone
 from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 
-from .models import Position, Employee, Visitor, Contact
+from .models import Position, Employee, Visitor
 from tickets.models import Ticket
 from reviews.models import Review
-
-
-class EmployeeInline(admin.TabularInline):
-    model = Employee
-    extra = 0
-    fields = ("last_name", "first_name", "phone", "hall", "hired_at")
-    show_change_link = True
-
-class ContactInline(admin.StackedInline):
-    model = Contact
-    can_delete = True
-    extra = 0
-    fields = ("photo", "duties", "phone", "email")
 
 class TicketInline(admin.TabularInline):
     model = Ticket
@@ -34,12 +21,10 @@ class ReviewInline(admin.TabularInline):
     readonly_fields = ("created_at",)
     show_change_link = True
 
-    
 @admin.register(Position)
 class PositionAdmin(admin.ModelAdmin):
     list_display = ("title", "salary", "employees_count")
     search_fields = ("title",)
-    inlines = [EmployeeInline]
 
     @admin.display(description=_("Сотрудников"))
     def employees_count(self, obj) -> int:
@@ -47,16 +32,15 @@ class PositionAdmin(admin.ModelAdmin):
 
 @admin.register(Employee)
 class EmployeeAdmin(admin.ModelAdmin):
-    list_display = ("full_name", "position", "hall", "phone", "email", "age", "hired_at")
-    list_filter = ("position", "hall", "hired_at")
+    list_display = ("full_name", "position", "hall", "phone", "age", "photo_thumb")
+    list_filter = ("position", "hall")
     search_fields = ("last_name", "first_name", "middle_name", "phone", "email")
     autocomplete_fields = ("user",)
-    date_hierarchy = "hired_at"
-    inlines = [ContactInline]
+    
     fieldsets = (
         (_("Учётная запись"), {"fields": ("user",)}),
-        (_("Личные данные"), {"fields": ("last_name", "first_name", "middle_name", "birth_date", "phone", "email")}),
-        (_("Работа"), {"fields": ("position", "hall", "hired_at")}),
+        (_("Личные данные"), {"fields": ("last_name", "first_name", "middle_name", "birth_date", "phone", "email", "photo")}),
+        (_("Работа"), {"fields": ("position", "hall", "duties", "hired_at")}),
     )
 
     @admin.display(description=_("ФИО"), ordering="last_name")
@@ -67,6 +51,12 @@ class EmployeeAdmin(admin.ModelAdmin):
     def age(self, obj) -> int:
         today = timezone.localdate()
         return today.year - obj.birth_date.year - ((today.month, today.day) < (obj.birth_date.month, obj.birth_date.day))
+
+    @admin.display(description=_("Фото"))
+    def photo_thumb(self, obj) -> str:
+        if obj.photo:
+            return format_html('<img src="{}" style="height:40px;border-radius:50%;" />', obj.photo.url)
+        return "—"
 
 @admin.register(Visitor)
 class VisitorAdmin(admin.ModelAdmin):
@@ -79,15 +69,3 @@ class VisitorAdmin(admin.ModelAdmin):
     def age(self, obj) -> int:
         today = timezone.localdate()
         return today.year - obj.birth_date.year - ((today.month, today.day) < (obj.birth_date.month, obj.birth_date.day))
-
-@admin.register(Contact)
-class ContactAdmin(admin.ModelAdmin):
-    list_display = ("employee", "phone", "email", "photo_thumb")
-    search_fields = ("employee__last_name", "employee__first_name", "phone", "email")
-    autocomplete_fields = ("employee",)
-
-    @admin.display(description=_("Фото"))
-    def photo_thumb(self, obj) -> str:
-        if obj.photo:
-            return format_html('<img src="{}" style="height:40px;border-radius:50%;" />', obj.photo.url)
-        return "—"

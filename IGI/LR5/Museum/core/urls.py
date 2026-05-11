@@ -10,4 +10,5 @@ urlpatterns = [
     re_path(r'^faq/$', views.faq_list, name='faq'),
     re_path(r'^vacancies/$', views.vacancies_list, name='vacancies'),
     re_path(r'^privacy/$', views.privacy_policy, name='privacy'),
+    re_path(r'^analytics/$', views.superuser_analytics, name='analytics'),
 ]

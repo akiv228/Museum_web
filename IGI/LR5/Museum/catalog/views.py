@@ -1,9 +1,11 @@
 from django.shortcuts import render
-from django.db.models import Q
+from django.db.models import Q, Count
 from django.core.exceptions import PermissionDenied
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import UserPassesTestMixin
 from django.views.generic import DetailView
+from datetime import timedelta
+from django.utils import timezone
 from .models import Exhibit, Hall, Exhibition 
 from core.api_utils import get_exchange_rates 
 
@@ -15,6 +17,7 @@ def exhibit_list(request):
 
     query = request.GET.get('q', '')
     sort_by = request.GET.get('sort', 'name') 
+    recent_only = request.GET.get('recent_only') == 'on' 
 
     exhibits = Exhibit.objects.select_related('art_type', 'hall', 'curator').all()
 
@@ -25,6 +28,10 @@ def exhibit_list(request):
             Q(art_type__name__icontains=query)  
         )
 
+    if recent_only:
+        six_months_ago = timezone.localdate() - timedelta(days=180)
+        exhibits = exhibits.filter(received_at__gte=six_months_ago)
+
     valid_sort_fields = ['name', '-name', 'received_at', '-received_at', 'created_year', '-created_year']
     if sort_by in valid_sort_fields:
         exhibits = exhibits.order_by(sort_by)
@@ -33,19 +40,45 @@ def exhibit_list(request):
         'exhibits': exhibits,
         'query': query,
         'sort_by': sort_by,
+        'recent_only': recent_only,
     }
     return render(request, 'catalog/exhibits.html', context)
 
 
 def hall_list(request):
-    halls = Hall.objects.prefetch_related('exhibits').all()
+    query = request.GET.get('q', '')
+    date_after = request.GET.get('date_after', '')
+    sort_by = request.GET.get('sort', 'number')
+
     is_staff = request.user.is_authenticated and (hasattr(request.user, 'employee') or request.user.is_superuser)
-    
+
+    halls = Hall.objects.all()
+
+    if query:
+        halls = halls.filter(name__icontains=query)
+
+    valid_sorts = ['number', '-number', 'floor', '-floor', 'area', '-area']
+
+    if is_staff:
+        valid_sorts.append('-display_exhibits_count') 
+        
+        if date_after:
+            halls = halls.annotate(
+                display_exhibits_count=Count('exhibits', filter=Q(exhibits__received_at__gte=date_after))
+            )
+        else:
+            halls = halls.annotate(display_exhibits_count=Count('exhibits'))
+
+    if sort_by in valid_sorts:
+        halls = halls.order_by(sort_by)
+
     return render(request, 'catalog/halls.html', {
         'halls': halls,
+        'query': query,
+        'date_after': date_after,
+        'sort_by': sort_by,
         'is_staff': is_staff
     })
-
 
 def exhibition_list(request):
     exhibitions = Exhibition.objects.prefetch_related('exhibits').all()

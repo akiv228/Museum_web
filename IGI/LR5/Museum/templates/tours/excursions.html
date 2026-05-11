@@ -1,43 +1,67 @@
 {% extends 'base.html' %}
+{% load tz %}
 {% block title %}Наши экскурсии{% endblock %}
 
 {% block content %}
-    <h1>Каталог экскурсий</h1>
+    <h1>Каталог групповых и индивидуальных экскурсий</h1>
     
+    <div style="background: #eee; padding: 15px; margin-bottom: 20px; border-radius: 5px;">
+        <form method="get" style="display: flex; gap: 15px; align-items: center; flex-wrap: wrap;">
+            <input type="text" name="q" value="{{ query }}" placeholder="Поиск по названию или гиду..." style="flex: 1; padding: 8px; min-width: 200px;">
+            
+            <select name="sort" style="padding: 8px;">
+                <option value="name" {% if sort_by == 'name' %}selected{% endif %}>По названию (А-Я)</option>
+                <option value="-name" {% if sort_by == '-name' %}selected{% endif %}>По названию (Я-А)</option>
+                <option value="price" {% if sort_by == 'price' %}selected{% endif %}>Сначала дешевые</option>
+                <option value="-price" {% if sort_by == '-price' %}selected{% endif %}>Сначала дорогие</option>
+            </select>
+            
+            <button type="submit" style="padding: 8px 15px; background: #4CAF50; color: white; border: none; border-radius: 4px; cursor: pointer;">Найти</button>
+            <a href="{% url 'tours:list' %}" style="padding: 8px; color: #d32f2f; text-decoration: none;">Сбросить</a>
+        </form>
+    </div>
+
     <div style="display: flex; flex-wrap: wrap; gap: 20px;">
     {% for exc in excursions %}
-        <div style="background: white; border: 1px solid #ccc; border-radius: 5px; padding: 20px; width: 45%;">
-            <h2 style="margin-top: 0; color: #333;">{{ exc.name }}</h2>
+        <div style="background: white; border: 1px solid #ccc; border-radius: 5px; padding: 20px; width: 45%; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                <h2 style="margin-top: 0; color: #333;">{{ exc.name }}</h2>
+                <span style="background: #333; color: white; padding: 3px 8px; border-radius: 4px; font-family: monospace; font-size: 0.85em;">{{ exc.code }}</span>
+            </div>
             
-            <p style="color: #555; line-height: 1.5;">{{ exc.description|linebreaksbr }}</p>
+            <p style="color: #555; line-height: 1.5; font-size: 0.95em;">{{ exc.description|linebreaksbr }}</p>
             
-            <hr>
-            <p><strong>Экскурсовод:</strong> {{ exc.guide.full_name }}</p>
-            <p><strong>Где проходит:</strong> {% if exc.exhibition %}{{ exc.exhibition.title }}{% else %}По всему музею{% endif %}</p>
-            <p><strong>Макс. группа:</strong> {{ exc.group_size }} чел.</p>
-            <div style="background: #f9f9f9; padding: 15px; border-radius: 4px; margin-top: 15px;">
-                <strong>Единая стоимость заказа экскурсии на всю группу:</strong><br>
+            <hr style="border: 0; border-top: 1px solid #eee; margin: 15px 0;">
+            <p style="margin: 5px 0;"><strong>Экскурсовод:</strong> {{ exc.guide.full_name }}</p>
+            <p style="margin: 5px 0;"><strong>Максимальный размер группы:</strong> {{ exc.group_size }} чел.</p>
+            
+            {% if is_superuser %}
+                <div style="margin: 10px 0; background: #ffebee; padding: 10px; border-radius: 4px; display: inline-block; border-left: 4px solid #f44336;">
+                    <span style="color: #c62828; font-size: 0.85em; text-transform: uppercase;">Служебная инфо</span><br>
+                    <strong>Всего продано билетов на эту экскурсию:</strong> <span style="color: #c62828; font-weight: bold; font-size: 1.2em;">{{ exc.booked_tickets_count }}</span>
+                </div>
+            {% endif %}
+            
+            <div style="background: #f1f8e9; padding: 15px; border-left: 4px solid #8BC34A; margin-top: 15px;">
+                <strong style="display: block; margin-bottom: 5px;">Единая стоимость заказа экскурсии (Будние):</strong>
                 <span style="font-size: 1.3em; color: #e65100; font-weight: bold;">{{ exc.price }} BYN</span>
                 
                 {% if user.is_authenticated %}
-                    <span style="color: gray; font-size: 0.9em; margin-left: 10px;">
-                        (~ {{ exc.usd_price }} $ / {{ exc.eur_price }} €)
-                    </span>
+                    <span style="color: gray; font-size: 0.9em; margin-left: 10px;">(~ {{ exc.usd_price }} $ / {{ exc.eur_price }} €)</span>
                 {% endif %}
-                
-                <br>
-                <small style="color: gray;">⚠ В выходные дни (сб/вс) стоимость увеличивается на 15%.</small>
+                <p style="margin: 10px 0 0 0; font-size: 0.85em; color: #d84315;">* В выходной день (сб/вс) стоимость увеличится на 15%.</p>
             </div>
             
-            <br>
-            {% if is_visitor %}
-                <a href="{% url 'tickets:buy' %}?type=exc&id={{ exc.id }}" style="background: #2196F3; color: white; padding: 10px 16px; text-decoration: none; border-radius: 4px; display: inline-block;">Забронировать экскурсию</a>
-            {% else %}
-                <p style="font-size: 0.9em; color: gray;">Для бронирования <a href="{% url 'login' %}">войдите</a> как посетитель.</p>
-            {% endif %}
+            <div style="margin-top: 20px;">
+                {% if is_visitor %}
+                    <a href="{% url 'tickets:buy' %}?type=exc&id={{ exc.id }}" style="background: #2196F3; color: white; padding: 10px 16px; text-decoration: none; border-radius: 4px; display: inline-block;">Выбрать дату и забронировать</a>
+                {% elif not user.is_authenticated %}
+                    <p style="font-size: 0.9em; color: gray;">Для бронирования билетов необходимо <a href="{% url 'login' %}">войти в систему</a>.</p>
+                {% endif %}
+            </div>
         </div>
     {% empty %}
-        <p>На данный момент экскурсий нет.</p>
+         <p>На данный момент экскурсий нет.</p>
     {% endfor %}
     </div>
 {% endblock %}

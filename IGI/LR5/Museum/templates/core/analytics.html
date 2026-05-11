@@ -1,0 +1,180 @@
+{% extends 'base.html' %}
+{% load tz %}
+{% block title %}Аналитика музея (Superuser){% endblock %}
+
+{% block content %}
+    <h1 style="color: #d32f2f;">🔐 Аналитическая панель администратора</h1>
+    <p style="color: gray;">Этот раздел доступен только суперпользователям.</p>
+
+    <form method="get" style="background: #e3f2fd; padding: 20px; border-radius: 8px; margin-bottom: 30px; display: flex; flex-wrap: wrap; gap: 20px;">
+        
+        <div style="flex: 1; min-width: 200px;">
+            <label><strong>1. Дата для графика залов:</strong></label><br>
+            <input type="date" name="date_after" value="{{ date_after }}" style="width: 100%; padding: 5px;">
+        </div>
+
+        <div style="flex: 1; min-width: 200px;">
+            <label><strong>2. Поиск по экспонатам:</strong></label><br>
+            <input type="text" name="search_q" value="{{ search_q }}" placeholder="Название, автор, вид..." style="width: 100%; padding: 5px;">
+            <label style="font-size: 0.9em; margin-top: 5px; display: block;">
+                <input type="checkbox" name="recent_only" {% if recent_only %}checked{% endif %}> Только за последние 6 месяцев
+            </label>
+        </div>
+
+        <div style="flex: 1; min-width: 200px;">
+            <label><strong>Сортировка экспонатов:</strong></label><br>
+            <select name="sort_by" style="width: 100%; padding: 5px;">
+                <option value="-received_at" {% if sort_by == '-received_at' %}selected{% endif %}>Сначала новые</option>
+                <option value="received_at" {% if sort_by == 'received_at' %}selected{% endif %}>Сначала старые</option>
+                <option value="name" {% if sort_by == 'name' %}selected{% endif %}>А-Я</option>
+                <option value="art_type__name" {% if sort_by == 'art_type__name' %}selected{% endif %}>По виду искусства</option>
+            </select>
+        </div>
+
+        <div style="flex: 1; min-width: 150px;">
+            <label><strong>3. Поиск кураторов (Этаж):</strong></label><br>
+            <input type="number" name="floor_num" value="{{ floor_num }}" placeholder="Номер этажа" style="width: 100%; padding: 5px;">
+        </div>
+
+        <div style="flex: 1; min-width: 150px;">
+            <label><strong>4. Период экскурсий:</strong></label><br>
+            <select name="season" style="width: 100%; padding: 5px;">
+                <option value="all" {% if selected_season == 'all' %}selected{% endif %}>За весь период</option>
+                <option value="winter" {% if selected_season == 'winter' %}selected{% endif %}>Зима</option>
+                <option value="spring" {% if selected_season == 'spring' %}selected{% endif %}>Весна</option>
+                <option value="summer" {% if selected_season == 'summer' %}selected{% endif %}>Лето</option>
+                <option value="autumn" {% if selected_season == 'autumn' %}selected{% endif %}>Осень</option>
+            </select>
+        </div>
+
+        <div style="width: 100%;">
+            <button type="submit" style="background: #1976D2; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; font-size: 1.1em;">Применить все фильтры</button>
+            <a href="{% url 'core:analytics' %}" style="margin-left: 15px; color: #d32f2f;">Сбросить</a>
+        </div>
+    </form>
+
+    <hr>
+
+    <h2>📊 1. Поступления экспонатов по залам (после {{ date_after }})</h2>
+    <div style="text-align: center; border: 1px solid #ccc; padding: 10px; background: white; margin-bottom: 30px;">
+        <img src="data:image/png;base64,{{ chart_halls }}" alt="График по залам" style="max-width: 100%;">
+    </div>
+
+    <h2>🖼️ 2. Каталог экспонатов (С учетом фильтров)</h2>
+    <table style="width: 100%; border-collapse: collapse; background: white; margin-bottom: 30px;">
+        <tr style="background-color: #333; color: white;">
+            <th style="padding: 10px; text-align: left;">Название</th>
+            <th style="padding: 10px; text-align: left;">Вид искусства</th>
+            <th style="padding: 10px; text-align: left;">Дата поступления</th>
+            <th style="padding: 10px; text-align: left;">Смотрящий (Куратор)</th>
+        </tr>
+        {% for exh in exhibits_list %}
+        <tr style="border-bottom: 1px solid #ccc;">
+            <td style="padding: 10px;">
+                <a href="{% url 'catalog:exhibit-detail' exh.pk %}" style="color: #1976D2; font-weight: bold; text-decoration: none;" target="_blank">{{ exh.name }}</a>
+            </td>
+            <td style="padding: 10px;">{{ exh.art_type.name }}</td>
+            <td style="padding: 10px; {% if recent_only %}color: green; font-weight: bold;{% endif %}">{{ exh.received_at|date:"d/m/Y" }}</td>
+            <td style="padding: 10px;">
+                {% if exh.curator %}
+                    <a href="{% url 'accounts:employee-detail' exh.curator.pk %}" target="_blank" style="color: #333;">{{ exh.curator.full_name }}</a>
+                {% else %}—{% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" style="padding: 10px; text-align: center;">Ничего не найдено.</td></tr>
+        {% endfor %}
+    </table>
+
+    <h2>🏢 3. Сотрудники музея {% if floor_num %}(Этаж: {{ floor_num }}){% else %}(Все сотрудники){% endif %}</h2>
+    <ul style="margin-bottom: 30px; font-size: 1.1em; background: white; padding: 20px 40px; border-radius: 5px; border: 1px solid #ccc;">
+        {% for emp in floor_employees %}
+            <li style="margin-bottom: 10px;">
+                <a href="{% url 'accounts:employee-detail' emp.pk %}" target="_blank" style="color: #1976D2; font-weight: bold; text-decoration: none;">{{ emp.full_name }}</a> 
+                <span style="color: gray;">— {{ emp.position.title }}</span>
+            </li>
+        {% empty %}
+            <li style="color: gray;">Сотрудники не найдены.</li>
+        {% endfor %}
+    </ul>
+
+    <h2>❄️🌸☀️🍁 4. Забронированные экскурсии: {% if selected_season == 'all' %}ЗА ВЕСЬ ПЕРИОД{% else %}СЕЗОН {{ selected_season|upper }}{% endif %}</h2>
+    
+    <div style="display: flex; gap: 20px; align-items: flex-start; margin-bottom: 30px;">
+        <div style="flex: 1; text-align: center; border: 1px solid #ccc; padding: 10px; background: white;">
+            <h4>Распределение всех экскурсий</h4>
+            <img src="data:image/png;base64,{{ chart_seasons }}" alt="Круговая диаграмма" style="max-width: 100%;">
+        </div>
+        
+        <div style="flex: 2;">
+            <h4>Всего проведено/запланировано в этом сезоне: {{ season_count }}</h4>
+            <table style="width: 100%; border-collapse: collapse; background: white;">
+                <tr style="background-color: #333; color: white;">
+                    <th style="padding: 10px; text-align: left;">Код</th>
+                    <th style="padding: 10px; text-align: left;">Наименование</th>
+                    <th style="padding: 10px; text-align: left;">Заказчик</th>
+                    <th style="padding: 10px; text-align: left;">Дата (Местное)</th>
+                    <th style="padding: 10px; text-align: left;">Людей</th>
+                </tr>
+                {% for ticket in season_excursions %}
+                <tr style="border-bottom: 1px solid #ccc;">
+                    <td style="padding: 10px; font-family: monospace;">{{ ticket.excursion.code }}</td>
+                    <td style="padding: 10px;">{{ ticket.excursion.name }}</td>
+                    <td style="padding: 10px; font-size: 0.9em;">{{ ticket.visitor.last_name }} {{ ticket.visitor.first_name }}</td>
+                    <td style="padding: 10px;">{{ ticket.visit_date|date:"d/m/Y" }}</td>
+                    <td style="padding: 10px;"> <small style="color:gray;">{{ ticket.excursion.group_size }} чел.</small></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" style="padding: 10px; text-align: center;">В этом периоде экскурсий нет.</td></tr>
+                {% endfor %}
+            </table>
+        </div>
+    </div>
+
+    <hr style="margin: 40px 0;">
+
+    <h2>📈 5. Статистические показатели сайта (Продажи и Клиенты)</h2>
+    
+    <div style="display: flex; gap: 20px; align-items: flex-start; margin-bottom: 30px; flex-wrap: wrap;">
+        
+        <div style="flex: 1; min-width: 300px; display: flex; flex-direction: column; gap: 15px;">
+            <div style="background: #e8f5e9; border-left: 4px solid #4CAF50; padding: 15px; border-radius: 4px;">
+                <h3 style="margin-top: 0; color: #2E7D32;">💰 Продажи билетов (Выставки и Экскурсии)</h3>
+                <p style="margin: 5px 0;"><strong>Средний чек (Mean):</strong> {{ sales_mean }} BYN</p>
+                <p style="margin: 5px 0;"><strong>Медиана (Median):</strong> {{ sales_median }} BYN</p>
+                <p style="margin: 5px 0;"><strong>Мода (Mode):</strong> {{ sales_mode }} {% if sales_mode != "Несколько значений" %}BYN{% endif %}</p>
+                <small style="color: gray;">* Мода показывает самую часто встречающуюся цену проданного билета.</small>
+            </div>
+
+            <div style="background: #fff3e0; border-left: 4px solid #FF9800; padding: 15px; border-radius: 4px;">
+                <h3 style="margin-top: 0; color: #E65100;">👤 Возраст клиентов</h3>
+                <p style="margin: 5px 0;"><strong>Средний возраст (Mean):</strong> {{ age_mean }} лет</p>
+                <p style="margin: 5px 0;"><strong>Медианный возраст (Median):</strong> {{ age_median }} лет</p>
+                <small style="color: gray;">* Учитываются только зарегистрированные посетители.</small>
+            </div>
+        </div>
+
+            <div style="flex: 2; min-width: 400px;">
+            <h3 style="margin-top: 0;">Список клиентов (По алфавиту)</h3>
+            <table style="width: 100%; border-collapse: collapse; background: white; border: 1px solid #ccc;">
+                <tr style="background-color: #333; color: white;">
+                    <th style="padding: 10px; text-align: left;">ФИО Клиента</th>
+                    <th style="padding: 10px; text-align: left;">Возраст</th>
+                    <th style="padding: 10px; text-align: left;">Общая сумма покупок</th>
+                </tr>
+                {% for visitor in visitors_list %}
+                <tr style="border-bottom: 1px solid #ccc;">
+                    <td style="padding: 10px; font-weight: bold;">{{ visitor.last_name }} {{ visitor.first_name }}</td>
+                    <td style="padding: 10px;">{{ visitor.calculated_age }} лет</td>
+                    <td style="padding: 10px; color: green; font-weight: bold;">
+                        {# === ДОБАВЛЕН ФИЛЬТР floatformat:2 === #}
+                        {{ visitor.total_spent|default:"0"|floatformat:2 }} BYN
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="3" style="padding: 10px; text-align: center;">Клиентов пока нет.</td></tr>
+                {% endfor %}
+            </table>
+        </div>
+    </div>
+{% endblock %}
