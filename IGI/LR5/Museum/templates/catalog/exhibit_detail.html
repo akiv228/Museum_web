@@ -36,6 +36,19 @@
 
             <h3>Описание экспоната</h3>
             <p style="line-height: 1.6;">{{ exhibit.description|default:"Подробное описание пока не добавлено."|linebreaks }}</p>
+           
+            <div style="margin-top: 30px; display: flex; gap: 10px;">
+                
+            
+                {% if user.is_superuser or exhibit.curator == user.employee %}
+                    <a href="{% url 'catalog:exhibit-edit' exhibit.pk %}" style="background: #FF9800; color: white; padding: 10px 20px; text-decoration: none; border-radius: 4px;">✏️ Редактировать</a>
+                {% endif %}
+
+                {% if user.is_superuser %}
+                    <a href="{% url 'catalog:exhibit-delete' exhibit.pk %}" style="background: #f44336; color: white; padding: 10px 20px; text-decoration: none; border-radius: 4px;">🗑️ Удалить</a>
+                {% endif %}
+                
+            </div>
         </div>
     </div>
 {% endblock %}

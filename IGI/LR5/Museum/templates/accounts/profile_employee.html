@@ -12,22 +12,36 @@
     {% if curated_exhibits %}
         <div style="display: flex; flex-wrap: wrap; gap: 20px;">
         {% for exhibit in curated_exhibits %}
-            <div style="border: 1px solid #2196F3; border-left: 5px solid #2196F3; border-radius: 5px; padding: 15px; width: 30%; background: #f0f8ff;">
-                {% if exhibit.photo %}
-                    <img src="{{ exhibit.photo.url }}" alt="{{ exhibit.name }}" style="width: 100%; height: 150px; object-fit: cover; border-radius: 4px; margin-bottom: 10px;">
-                {% endif %}
-                <h3 style="margin: 0 0 10px 0;">{{ exhibit.name }}</h3>
-                <p style="margin: 5px 0; font-size: 0.9em;"><strong>Зал:</strong> {{ exhibit.hall.name }} (Этаж {{ exhibit.hall.floor }})</p>
-                <p style="margin: 5px 0; font-size: 0.9em;"><strong>Вид:</strong> {{ exhibit.art_type.name }}</p>
-                <p style="margin: 5px 0; font-size: 0.9em;"><strong>Автор:</strong> {{ exhibit.author|default:"Неизвестен" }}</p>
-                
-                <details style="margin-top: 10px; cursor: pointer; font-size: 0.9em;">
-                    <summary style="color: #1976D2; font-weight: bold;">Детальное описание</summary>
-                    <p style="margin-top: 10px; color: #333;">{{ exhibit.description|default:"Описание отсутствует." }}</p>
-                    <p style="color: gray; font-size: 0.8em;">Поступил: {{ exhibit.received_at|date:"d.m.Y" }}</p>
-                </details>
-            </div>
-        {% endfor %}
+        <div style="border: 1px solid #2196F3; border-left: 5px solid #2196F3; border-radius: 5px; padding: 15px; width: 30%; background: #f0f8ff; display: flex; flex-direction: column;">
+        
+        {% if exhibit.photo %}
+            <img src="{{ exhibit.photo.url }}" alt="{{ exhibit.name }}" style="width: 100%; height: 150px; object-fit: cover; border-radius: 4px; margin-bottom: 10px;">
+        {% endif %}
+
+     
+        <h3 style="margin: 0 0 10px 0;">
+            <a href="{% url 'catalog:exhibit-detail' exhibit.pk %}" style="text-decoration: none; color: #333;">{{ exhibit.name }}</a>
+        </h3>
+
+        <p style="margin: 5px 0; font-size: 0.9em;"><strong>Зал:</strong> {{ exhibit.hall.name }} (Этаж {{ exhibit.hall.floor }})</p>
+        <p style="margin: 5px 0; font-size: 0.9em;"><strong>Вид:</strong> {{ exhibit.art_type.name }}</p>
+        <p style="margin: 5px 0; font-size: 0.9em;"><strong>Автор:</strong> {{ exhibit.author|default:"Неизвестен" }}</p>
+        
+        <details style="margin-top: 10px; cursor: pointer; font-size: 0.9em;">
+            <summary style="color: #1976D2; font-weight: bold;">Детальное описание</summary>
+            <p style="margin-top: 10px; color: #333;">{{ exhibit.description|default:"Описание отсутствует."|truncatewords:20 }}</p>
+            <p style="color: gray; font-size: 0.8em;">Поступил: {{ exhibit.received_at|date:"d.m.Y" }}</p>
+        </details>
+
+        
+        <div style="margin-top: auto; padding-top: 15px;">
+            <a href="{% url 'catalog:exhibit-detail' exhibit.pk %}" 
+               style="display: block; text-align: center; background: #2196F3; color: white; padding: 8px; text-decoration: none; border-radius: 4px; font-size: 0.9em; font-weight: bold;">
+               Открыть полную карточку →
+            </a>
+        </div>
+    </div>
+{% endfor %}
         </div>
     {% else %}
         <p>За вами не закреплено ни одного экспоната.</p>

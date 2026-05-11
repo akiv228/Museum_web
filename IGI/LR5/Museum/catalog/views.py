@@ -1,13 +1,73 @@
-from django.shortcuts import render
 from django.db.models import Q, Count
 from django.core.exceptions import PermissionDenied
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import UserPassesTestMixin
 from django.views.generic import DetailView
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib import messages
 from datetime import timedelta
 from django.utils import timezone
-from .models import Exhibit, Hall, Exhibition 
+
 from core.api_utils import get_exchange_rates 
+from .models import Exhibit, Hall, Exhibition 
+from .forms import ExhibitForm
+
+
+@login_required
+def exhibit_create(request):
+    if not (hasattr(request.user, 'employee') or request.user.is_superuser):
+        raise PermissionDenied
+
+    if request.method == 'POST':
+        form = ExhibitForm(request.POST, request.FILES)
+        if form.is_valid():
+            exhibit = form.save(commit=False)
+            if not request.user.is_superuser:
+                exhibit.curator = request.user.employee # сотрудник, автоматически назначаем куратором
+            exhibit.save()
+            messages.success(request, "Экспонат успешно добавлен.")
+            return redirect('catalog:exhibit-detail', pk=exhibit.pk)
+    else:
+        initial_data = {}
+        if hasattr(request.user, 'employee'):
+            initial_data['curator'] = request.user.employee
+        form = ExhibitForm(initial=initial_data, user=request.user)
+
+    return render(request, 'catalog/exhibit_form.html', {'form': form, 'title': 'Добавление экспоната'})
+
+
+@login_required
+def exhibit_edit(request, pk):
+    exhibit = get_object_or_404(Exhibit, pk=pk)
+    
+    is_curator = hasattr(request.user, 'employee') and exhibit.curator == request.user.employee
+    if not (request.user.is_superuser or is_curator):
+        messages.error(request, "Вы можете редактировать только свои экспонаты.")
+        return redirect('catalog:exhibits')
+
+    if request.method == 'POST':
+        form = ExhibitForm(request.POST, request.FILES, instance=exhibit, user=request.user)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Данные обновлены.")
+            return redirect('catalog:exhibit-detail', pk=exhibit.pk)
+    else:
+        form = ExhibitForm(instance=exhibit, user=request.user)
+
+    return render(request, 'catalog/exhibit_form.html', {'form': form, 'title': 'Редактирование', 'exhibit': exhibit})
+
+@login_required
+def exhibit_delete(request, pk):
+    if not request.user.is_superuser:
+        raise PermissionDenied
+
+    exhibit = get_object_or_404(Exhibit, pk=pk)
+    if request.method == 'POST':
+        exhibit.delete()
+        messages.success(request, "Экспонат удален.")
+        return redirect('catalog:exhibits')
+    
+    return render(request, 'catalog/exhibit_confirm_delete.html', {'exhibit': exhibit})
 
 
 @login_required

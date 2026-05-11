@@ -4,7 +4,9 @@
 
 {% block content %}
     <h1>Коллекция музея (Служебный доступ)</h1>
-    
+    <div style="margin-bottom: 20px;">
+    <a href="{% url 'catalog:exhibit-create' %}" style="background: #1976D2; color: white; padding: 10px 20px; text-decoration: none; border-radius: 4px; font-weight: bold;">+ Добавить экспонат</a>
+    </div>
     <div style="background: #eee; padding: 15px; margin-bottom: 20px; border-radius: 5px;">
         <form method="get" style="display: flex; gap: 15px; align-items: center; flex-wrap: wrap;">
             <input type="text" name="q" value="{{ query }}" placeholder="Поиск по названию, автору или типу..." style="flex: 1; padding: 8px; min-width: 200px;">

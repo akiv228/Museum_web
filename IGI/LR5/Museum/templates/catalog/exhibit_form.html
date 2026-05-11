@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+    <h1>{{ title }}</h1>
+    <form method="post" enctype="multipart/form-data" style="max-width: 600px; background: white; padding: 20px; border: 1px solid #ccc; border-radius: 8px;">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <hr>
+        <button type="submit" style="background: #4CAF50; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer;">Сохранить</button>
+        <a href="{% if exhibit %}{% url 'catalog:exhibit-detail' exhibit.pk %}{% else %}{% url 'catalog:exhibits' %}{% endif %}" style="margin-left: 15px; color: gray;">Отмена</a>
+    </form>
+{% endblock %}
