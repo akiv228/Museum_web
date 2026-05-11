@@ -8,6 +8,8 @@ from .forms import VisitorRegistrationForm
 from tickets.models import Ticket
 from .models import Employee
 
+from django.contrib import messages
+from .forms import EmployeeAdminForm
 
 def contacts_list(request):
     query = request.GET.get('q', '')
@@ -116,3 +118,39 @@ def employee_list_admin(request):
         'floor': floor,
         'sort_by': sort_by
     })
+
+@user_passes_test(lambda u: u.is_superuser)
+def employee_create_admin(request):
+    if request.method == 'POST':
+        form = EmployeeAdminForm(request.POST, request.FILES)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Сотрудник успешно добавлен.")
+            return redirect('accounts:employee-list')
+    else:
+        form = EmployeeAdminForm()
+    return render(request, 'accounts/employee_form_admin.html', {'form': form, 'title': 'Добавление сотрудника'})
+
+@user_passes_test(lambda u: u.is_superuser)
+def employee_edit_admin(request, pk):
+    employee = get_object_or_404(Employee, pk=pk)
+    if request.method == 'POST':
+        form = EmployeeAdminForm(request.POST, request.FILES, instance=employee)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Данные сотрудника обновлены.")
+            return redirect('accounts:employee-detail', pk=pk)
+    else:
+        form = EmployeeAdminForm(instance=employee)
+    return render(request, 'accounts/employee_form_admin.html', {'form': form, 'title': 'Редактирование сотрудника', 'employee': employee})
+
+@user_passes_test(lambda u: u.is_superuser)
+def employee_delete_admin(request, pk):
+    employee = get_object_or_404(Employee, pk=pk)
+    if request.method == 'POST':
+        user = employee.user
+        employee.delete()
+        user.delete() 
+        messages.success(request, "Сотрудник и его учетная запись удалены.")
+        return redirect('accounts:employee-list')
+    return render(request, 'accounts/employee_confirm_delete.html', {'employee': employee})

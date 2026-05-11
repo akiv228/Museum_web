@@ -4,7 +4,9 @@
 {% block content %}
     <h1 style="color: #d32f2f;">👥 Управление персоналом</h1>
     <p style="color: gray;">Здесь отображаются все сотрудники музея. <strong>Нажмите на ФИО</strong>, чтобы просмотреть подробный профиль.</p>
-    
+    <div style="margin-bottom: 20px; text-align: right;">
+    <a href="{% url 'accounts:employee-create' %}" style="background: #1976D2; color: white; padding: 10px 15px; text-decoration: none; border-radius: 4px; font-weight: bold;">+ Добавить сотрудника</a>
+    </div>
     <div style="background: #eee; padding: 15px; margin-bottom: 20px; border-radius: 5px;">
         <form method="get" style="display: flex; gap: 15px; align-items: center; flex-wrap: wrap;">
             <input type="text" name="q" value="{{ query }}" placeholder="Поиск по ФИО или должности..." style="flex: 1; padding: 8px; min-width: 200px;">

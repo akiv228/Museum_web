@@ -28,6 +28,10 @@
             </div>
         </div>
     </div>
+    <div style="margin-top: 20px; display: flex; gap: 10px;">
+    <a href="{% url 'accounts:employee-edit' employee.pk %}" style="background: #FF9800; color: white; padding: 8px 15px; text-decoration: none; border-radius: 4px; font-size: 0.9em;">✏️ Редактировать</a>
+    <a href="{% url 'accounts:employee-delete' employee.pk %}" style="background: #f44336; color: white; padding: 8px 15px; text-decoration: none; border-radius: 4px; font-size: 0.9em;">🗑️ Удалить сотрудника</a>
+    </div>
 
     <h2>🎨 Курируемые экспонаты ({{ curated_exhibits.count }} шт.)</h2>
     <table style="width: 100%; border-collapse: collapse; background: white; margin-bottom: 30px;">
