@@ -1,22 +1,17 @@
 import os
-
 from pathlib import Path
+from dotenv import load_dotenv
 
-# Build paths inside the project like this: BASE_DIR / 'subdir'.
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+load_dotenv(BASE_DIR / '.env')
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
+SECRET_KEY = os.getenv('DJANGO_SECRET_KEY')
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = "django-insecure-2=vkuiav*#i3#is-+t&1ozyn_1mt**bfmip=6-_=!0yp&9cg(p"
+DEBUG = bool(os.getenv('DEBUG', 'True')) 
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
-
-ALLOWED_HOSTS = []
-
+ALLOWED_HOSTS = os.getenv('DJANGO_ALLOWED_HOSTS', '').split(',')
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -141,12 +136,12 @@ LOGGING = {
     },
     'handlers': {
         'console': {
-            'level': 'DEBUG', # Консоль будет принимать всё
+            'level': 'DEBUG',
             'class': 'logging.StreamHandler',
             'formatter': 'verbose',
         },
         'file': {
-            'level': 'DEBUG', # В файл будет записываться всё
+            'level': 'DEBUG', 
             'class': 'logging.FileHandler',
             'filename': BASE_DIR / 'museum_full_stack.log',
             'formatter': 'verbose',
@@ -154,16 +149,13 @@ LOGGING = {
         },
     },
     'loggers': {
-        # 1. Логгер для ВАШЕГО проекта (ваши приложения core, accounts, catalog и т.д.)
-        # Оставляем пустую строку, чтобы поймать всё
+
         '': {
             'handlers': ['console', 'file'],
             'level': LOGGING_LEVEL,
             'propagate': True,
         },
-        # 2. Логгер специально для Django
-        # Если поставить тут DEBUG, файл лога будет ОГРОМНЫМ из-за SQL-запросов.
-        # Обычно для самой библиотеки Django ставят INFO.
+    
         'django': {
             'handlers': ['console', 'file'],
             'level': 'INFO', 
