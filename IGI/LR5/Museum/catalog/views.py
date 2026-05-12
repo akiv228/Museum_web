@@ -13,6 +13,9 @@ from .models import Exhibit, Hall, Exhibition
 from .forms import ExhibitForm
 
 
+import logging
+logger = logging.getLogger(__name__)
+
 @login_required
 def exhibit_create(request):
     if not (hasattr(request.user, 'employee') or request.user.is_superuser):

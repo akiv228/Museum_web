@@ -1,11 +1,15 @@
 import requests
 import random
+import logging
 from decimal import Decimal
 from django.core.cache import cache
+
+logger = logging.getLogger(__name__)
 
 def get_exchange_rates():
     rates = cache.get('nbrb_rates')
     if not rates:
+        logger.info("Кэш валют пуст, выполняю запрос к API НБРБ.")
         try:
             # 431 - USD, 451 - EUR 
             usd_res = requests.get("https://api.nbrb.by/exrates/rates/431", timeout=5).json()
@@ -14,16 +18,17 @@ def get_exchange_rates():
                 'USD': Decimal(str(usd_res.get('Cur_OfficialRate', 3.2))),
                 'EUR': Decimal(str(eur_res.get('Cur_OfficialRate', 3.5)))
             }
-            # cохраняем в кэш на 12 часов 
             cache.set('nbrb_rates', rates, 43200)
-        except Exception:
+            logger.info(f"Курсы валют успешно обновлены: USD={rates['USD']}, EUR={rates['EUR']}")
+        except Exception as e:
+            logger.error(f"Ошибка при получении курсов валют: {e}", exc_info=True)
             rates = {'USD': Decimal('3.20'), 'EUR': Decimal('3.50')}
     return rates
-
 
 def get_met_masterpiece():
     art = cache.get('met_art')
     if not art:
+        logger.info("Запрос нового шедевра из Met Museum API.")
         try:
             search_url = "https://collectionapi.metmuseum.org/public/collection/v1/search?hasImages=true&isHighlight=true&q=paintings"
             search_res = requests.get(search_url, timeout=5).json()
@@ -41,6 +46,8 @@ def get_met_masterpiece():
                     'url': art_res.get('objectURL')
                 }
                 cache.set('met_art', art, 43200)
-        except Exception:
+                logger.info(f"Шедевр дня получен: {art['title']}")
+        except Exception as e:
+            logger.error(f"Ошибка Met Museum API: {e}")
             art = None
     return art

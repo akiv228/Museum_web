@@ -1,3 +1,4 @@
+import logging
 from datetime import date
 from django.conf import settings
 from django.core.exceptions import ValidationError
@@ -5,6 +6,8 @@ from django.core.validators import MinValueValidator, RegexValidator
 from django.db import models
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+
+logger = logging.getLogger(__name__)
 
 PHONE_REGEX = RegexValidator(
     regex=r"^\+375 \((25|29|33|44)\) \d{3}-\d{2}-\d{2}$",
@@ -17,7 +20,9 @@ def validate_adult(birth_date: date) -> None:
     today = timezone.localdate()
     age = today.year - birth_date.year - ((today.month, today.day) < (birth_date.month, birth_date.day))
     if age < 18:
+        logger.warning(f"Попытка регистрации/создания профиля с возрастом менее 18 лет: {age}")
         raise ValidationError(_("Возраст должен быть не менее 18 лет (сейчас: %(age)d)."), params={"age": age})
+
 
 class Position(models.Model):
     title = models.CharField(_("Название должности"), max_length=100, unique=True)

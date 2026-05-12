@@ -1,9 +1,12 @@
+import logging
 from django import forms
 from django.contrib.auth.models import User
 from django.utils import timezone
 from datetime import timedelta
 from .models import Visitor, Employee, Position
 from catalog.models import Hall
+
+logger = logging.getLogger(__name__)
 
 class VisitorRegistrationForm(forms.ModelForm):
     username = forms.CharField(
@@ -51,70 +54,23 @@ class VisitorRegistrationForm(forms.ModelForm):
     def clean_username(self):
         username = self.cleaned_data.get('username')
         if User.objects.filter(username=username).exists():
+            logger.warning(f"Попытка регистрации с существующим логином: {username}")
             raise forms.ValidationError("Пользователь с таким логином уже существует. Выберите другой.")
         return username
 
     def save(self, commit=True):
-        user = User.objects.create_user(
-            username=self.cleaned_data['username'],
-            password=self.cleaned_data['password']
-        )
-        visitor = super().save(commit=False)
-        visitor.user = user
-        if commit:
-            visitor.save()
-        return visitor
-    
-
-class EmployeeAdminForm(forms.ModelForm):
-    username = forms.CharField(label="Логин", max_length=150, required=True)
-    password = forms.CharField(label="Пароль", widget=forms.PasswordInput, required=False, 
-                               help_text="Оставьте пустым, если не хотите менять пароль при редактировании")
-
-    class Meta:
-        model = Employee
-        fields = [
-            'last_name', 'first_name', 'middle_name', 'birth_date', 
-            'phone', 'email', 'photo', 'position', 'hall', 'hired_at', 'duties'
-        ]
-        widgets = {
-            'birth_date': forms.DateInput(attrs={'type': 'date'}),
-            'hired_at': forms.DateInput(attrs={'type': 'date'}),
-            'duties': forms.Textarea(attrs={'rows': 3}),
-        }
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        if self.instance and self.instance.pk:
-            self.fields['username'].initial = self.instance.user.username
-            self.fields['password'].required = False 
-
-    def clean_username(self):
-        username = self.cleaned_data.get('username')
-        user_qs = User.objects.filter(username=username)
-        if self.instance and self.instance.pk:
-            user_qs = user_qs.exclude(pk=self.instance.user.pk)
-        if user_qs.exists():
-            raise forms.ValidationError("Пользователь с таким логином уже существует.")
-        return username
-
-    def save(self, commit=True):
-        if self.instance and self.instance.pk:
-            user = self.instance.user
-            user.username = self.cleaned_data['username']
-            if self.cleaned_data.get('password'):
-                user.set_password(self.cleaned_data['password'])
-            user.save()
-            employee = super().save(commit=False)
-        else:
+        try:
             user = User.objects.create_user(
                 username=self.cleaned_data['username'],
-                password=self.cleaned_data['password'],
-                email=self.cleaned_data.get('email', '')
+                password=self.cleaned_data['password']
             )
-            employee = super().save(commit=False)
-            employee.user = user
-        
-        if commit:
-            employee.save()
-        return employee
+            visitor = super().save(commit=False)
+            visitor.user = user
+            if commit:
+                visitor.save()
+            logger.info(f"Аккаунт посетителя успешно создан: {user.username}")
+            return visitor
+        except Exception as e:
+            logger.error(f"Ошибка при сохранении регистрации посетителя: {e}", exc_info=True)
+            raise
+    
