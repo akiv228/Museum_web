@@ -11,7 +11,6 @@ from catalog.models import Hall
 
 class AccountsModelsTest(TestCase):
     def setUp(self):
-        # создаем базу для тестов
         self.user1 = User.objects.create_user(username='testuser', password='123')
         self.pos = Position.objects.create(title='Экскурсовод', salary=1000)
 
@@ -27,13 +26,11 @@ class AccountsModelsTest(TestCase):
             user=self.user1, last_name='Петров', first_name='Петр', middle_name='Петрович',
             birth_date='1990-05-05', phone='+375 (29) 222-33-44', position=self.pos
         )
-        # проверка проперти
         self.assertEqual(e.full_name, 'Петров Петр Петрович')
-        # проверка __str__
         self.assertEqual(str(e), 'Петров Петр Петрович — Экскурсовод')
 
     def test_age_validator_error(self):
-        kid_date = timezone.localdate() - timedelta(days=10*365) # типа 10 лет
+        kid_date = timezone.localdate() - timedelta(days=10*365) 
         with self.assertRaises(ValidationError):
             validate_adult(kid_date)
 
@@ -49,14 +46,12 @@ class AccountsViewsTest(TestCase):
 
         self.admin = User.objects.create_superuser(username='admin', password='adminpassword')
         
-        # должность для тестов админки
         self.pos = Position.objects.create(title='Охранник', salary=600)
 
     def test_contacts_list_view(self):
         response = self.client.get('/accounts/contacts/')
         self.assertEqual(response.status_code, 200)
         
-        # с параметром поиска
         response2 = self.client.get(reverse('accounts:contacts') + '?q=Петров&floor=1')
         self.assertEqual(response2.status_code, 200)
 
@@ -65,7 +60,6 @@ class AccountsViewsTest(TestCase):
         self.assertEqual(response.status_code, 200)
 
     def test_profile_redirect_anonymous(self):
-        # неавторизованного должно кидать на логин
         response = self.client.get(reverse('accounts:profile'))
         self.assertEqual(response.status_code, 302)
 
@@ -73,7 +67,6 @@ class AccountsViewsTest(TestCase):
         self.client.login(username='visitor', password='password123')
         response = self.client.get(reverse('accounts:profile'))
         self.assertEqual(response.status_code, 200)
-        # проверяем что юзается нужный шаблон
         self.assertTemplateUsed(response, 'accounts/profile_visitor.html')
 
 
@@ -85,7 +78,6 @@ class AdminEmployeeCrudTest(TestCase):
         self.hall = Hall.objects.create(number=1, name='Зал 1', floor=1, area=100)
 
     def test_employee_list_access(self):
-        # без админки не пустит
         response = self.client.get(reverse('accounts:employee-list'))
         self.assertEqual(response.status_code, 302)
 
@@ -112,17 +104,14 @@ class AdminEmployeeCrudTest(TestCase):
         }
         
         response = self.client.post(reverse('accounts:employee-create'), data)
-        # редирект при успехе
         self.assertEqual(response.status_code, 302) 
         
-        # проверяем что юзер и сотрудник создались
         self.assertTrue(User.objects.filter(username='new_emp').exists())
         self.assertTrue(Employee.objects.filter(last_name='Новый').exists())
 
     def test_delete_employee(self):
         self.client.login(username='admin', password='adminpassword')
         
-        # создаем жертву
         u = User.objects.create_user(username='todelete', password='123')
         e = Employee.objects.create(
             user=u, last_name='Удаляемый', first_name='Тест',

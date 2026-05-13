@@ -48,7 +48,7 @@ def buy_ticket(request):
 
     if target_type == 'exh':
         exhibition = get_object_or_404(Exhibition, id=target_id)
-        logger.info(f"Выбрана выставка: '{exhibition.name}' (ID: {exhibition.id})")
+        logger.info(f"Выбрана выставка: '{exhibition.title}' (ID: {exhibition.id})")
     elif target_type == 'exc':
         excursion = get_object_or_404(Excursion, id=target_id)
         logger.info(f"Выбрана экскурсия: '{excursion.code if hasattr(excursion, 'code') else excursion.id}' (ID: {excursion.id})")
