@@ -2,7 +2,9 @@ from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils.translation import gettext_lazy as _
+import logging
 
+logger = logging.getLogger(__name__)
 
 class ArtType(models.Model):
     name = models.CharField(_("Название"), max_length=100, unique=True)
@@ -68,7 +70,9 @@ class Exhibition(models.Model):
     def clean(self) -> None:
         super().clean()
         if self.end_date < self.start_date:
+            logger.warning(f"Ошибка валидации выставки '{self.title}': дата окончания {self.end_date} раньше даты начала {self.start_date}")
             raise ValidationError(_("Дата окончания не может быть раньше даты начала."))
+        logger.debug(f"Выставка '{self.title}' успешно прошла валидацию")
         
     def __str__(self) -> str:
         return self.title

@@ -5,6 +5,7 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from datetime import timedelta
 import statistics 
+import logging
 
 from django.shortcuts import render
 from django.db.models import Count, Q, Sum  
@@ -19,6 +20,8 @@ from accounts.models import Employee, Visitor
 from tours.models import Excursion
 from tickets.models import Ticket
 
+logger = logging.getLogger(__name__)
+
 
 def home(request):
     latest_news = News.objects.first() 
@@ -26,6 +29,10 @@ def home(request):
     masterpiece = None
     if request.user.is_authenticated:
         masterpiece = get_met_masterpiece()
+        if masterpiece:
+            logger.info(f"Пользователь {request.user.username} просматривает шедевр дня")
+        else:
+            logger.warning(f"Не удалось загрузить шедевр дня для пользователя {request.user.username}")
 
     return render(request, "core/home.html", {
         "news": latest_news,
@@ -34,6 +41,8 @@ def home(request):
 
 def about(request):
     info = CompanyInfo.objects.first()
+    if not info:
+        logger.warning("Данные о компании не найдены в БД")
     return render(request, "core/about.html", {"info": info})
 
 def faq_list(request):
@@ -42,6 +51,7 @@ def faq_list(request):
 
 def vacancies_list(request):
     vacs = Vacancy.objects.filter(is_active=True)
+    logger.info(f"Запрошен список вакансий, найдено активных: {vacs.count()}")
     return render(request, "core/vacancies.html", {"vacancies": vacs})
 
 def privacy_policy(request):
@@ -50,12 +60,13 @@ def privacy_policy(request):
 
 @user_passes_test(lambda u: u.is_superuser)
 def superuser_analytics(request):
+    logger.info(f"Суперпользователь {request.user.username} запросил страницу аналитики")
     context = {}
     today = timezone.localdate()
 
     date_after = request.GET.get('date_after')
     if not date_after:
-        date_after = (today - timedelta(days=365*10)).strftime('%Y-%m-%d') # По умолчанию за 10 лет
+        date_after = (today - timedelta(days=365*10)).strftime('%Y-%m-%d')
     
     halls_stats = Hall.objects.annotate(
         new_exhibits_count=Count('exhibits', filter=Q(exhibits__received_at__gte=date_after))
@@ -96,6 +107,8 @@ def superuser_analytics(request):
             Q(art_type__name__icontains=search_q) |
             Q(curator__last_name__icontains=search_q)
         )
+        if exhibits_qs.exists():
+            logger.info(f"Поиск экспонатов: '{search_q}', найдено {exhibits_qs.count()} результатов")
 
     if sort_by in ['name', '-name', 'received_at', '-received_at', 'art_type__name']:
         exhibits_qs = exhibits_qs.order_by(sort_by)
@@ -110,10 +123,10 @@ def superuser_analytics(request):
     context['floor_num'] = floor_num
     
     if floor_num and floor_num.isdigit():
-    
         context['floor_employees'] = Employee.objects.filter(
             curated_exhibits__hall__floor=int(floor_num)
         ).distinct().select_related('position')
+        logger.info(f"Фильтр сотрудников по этажу {floor_num}, найдено {context['floor_employees'].count()}")
     else:
         context['floor_employees'] = Employee.objects.select_related('position').all()
 
@@ -124,7 +137,7 @@ def superuser_analytics(request):
         'summer': [6, 7, 8],
         'autumn': [9, 10, 11]
     }
-    selected_season = request.GET.get('season', 'all') # По умолчанию 'all' - весь период
+    selected_season = request.GET.get('season', 'all')
 
     base_tickets = Ticket.objects.filter(excursion__isnull=False, visit_date__isnull=False).select_related('excursion', 'visitor')
 
@@ -191,6 +204,5 @@ def superuser_analytics(request):
         context['sales_mean'] = context['sales_median'] = context['sales_mode'] = 0
 
     context['visitors_list'] = visitors
-
 
     return render(request, 'core/analytics.html', context)

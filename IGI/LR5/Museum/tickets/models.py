@@ -1,8 +1,12 @@
+import logging
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+
+logger = logging.getLogger(__name__)
+
 
 class PromoCode(models.Model):
     code = models.CharField(_("Код"), max_length=30, unique=True)
@@ -19,6 +23,7 @@ class PromoCode(models.Model):
     def clean(self) -> None:
         super().clean()
         if self.valid_to and self.valid_from and self.valid_to < self.valid_from:
+            logger.warning(f"Ошибка валидации промокода '{self.code}': дата окончания {self.valid_to} раньше даты начала {self.valid_from}")
             raise ValidationError(_("Дата окончания не может быть раньше даты начала действия."))
 
     @property

@@ -7,3 +7,4 @@ venv/
 media/
 staticfiles/
 *.log
+.coverage
