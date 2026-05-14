@@ -1,6 +1,17 @@
 version: '3.8'
 
 services:
+  db:
+    image: postgres:15
+    container_name: museum_db
+    restart: always
+    environment:
+      POSTGRES_DB: museum_db
+      POSTGRES_USER: ${POSTGRES_USER:-museum_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-museum_password}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
   web:
     image: akiv228/museum-app:latest
     build: .   
@@ -8,9 +19,13 @@ services:
     restart: always
     ports:
       - "8000:8000"
+    depends_on:
+      - db
     env_file: 
-      - .env  
+      - .env   
     volumes:
-      - ./db.sqlite3:/app/db.sqlite3
       - ./media:/app/media
       - ./museum_full_stack.log:/app/museum_full_stack.log
+
+volumes:
+  postgres_data:
