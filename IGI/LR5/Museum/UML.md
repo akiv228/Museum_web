@@ -55,6 +55,13 @@ class Exhibition {
     price_child : Decimal
 }
 
+class Exposition {
+    title : String
+    description : Text
+    price_adult : Decimal
+    price_child : Decimal
+}
+
 class PromoCode {
     code : String
     discount_percent : int
@@ -89,12 +96,16 @@ Employee "1" --> "0..*" Exhibit : curator
 Exhibit "0..*" --> "0..*" Exhibition : includes
 Hall "0..*" --> "0..*" Exhibition : held_in
 
+Exhibit "0..*" --> "0..*" Exposition : includes
+Hall "0..*" --> "0..*" Exposition : located_in
+
 Visitor "1" --> "0..*" Ticket : buys
 PromoCode "1" --> "0..*" Ticket : applies
 
 Exhibition "1" --> "0..*" Ticket : ticket_for
+Exposition "1" --> "0..*" Ticket : ticket_for
 Excursion "1" --> "0..*" Ticket : ticket_for
 
 Employee "1" --> "0..*" Excursion : guide
 Exhibition "1" --> "0..*" Excursion : related_to
-```
+Exposition "1" --> "0..*" Excursion : related_to

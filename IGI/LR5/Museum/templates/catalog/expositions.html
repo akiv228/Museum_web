@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}Постоянные экспозиции{% endblock %}
+
+{% block content %}
+<h1>Постоянные экспозиции</h1>
+<p style="color: gray;">Действуют на постоянной основе. Выберите удобное время для визита.</p>
+
+{% for exposition in expositions %}
+<div style="background: #fff; border: 1px solid #ccc; padding: 20px; margin-bottom: 30px; border-radius: 5px; border-left: 5px solid #2196F3;">
+
+    <h2>
+        {{ exposition.title }}
+        {% if is_staff %}
+            <span style="font-size: 0.5em; background: #FF9800; color: white; padding: 5px 10px; border-radius: 4px; margin-left: 15px; vertical-align: middle;">⚙️ Служебная зона</span>
+        {% endif %}
+    </h2>
+    
+    <p>{{ exposition.description }}</p>
+
+    <h3>Некоторые экспонаты:</h3>
+    <div style="display: flex; flex-wrap: wrap; gap: 15px;">
+        {% for exhibit in exposition.exhibits.all|slice:":5" %}
+            <div style="width: 150px; text-align: center;">
+                {% if exhibit.photo %}
+                    <img src="{{ exhibit.photo.url }}" alt="{{ exhibit.name }}"
+                         style="width: 100%; height: 100px; object-fit: cover; border-radius: 4px;">
+                {% else %}
+                    <div style="width: 100%; height: 100px; background: #eee; display: flex; align-items: center; justify-content: center; color: gray; font-size: 0.8em; border-radius: 4px;">Нет фото</div>
+                {% endif %}
+                <p style="font-size: 0.9em; margin-top: 5px;">{{ exhibit.name }}</p>
+            </div>
+        {% empty %}
+            <p>Экспонаты пока не добавлены.</p>
+        {% endfor %}
+    </div>
+
+    <div style="background: #f9f9f9; padding: 15px; border-radius: 4px; margin-top: 20px;">
+        <strong>Стоимость самостоятельного посещения:</strong><br>
+        
+        Взрослый: {{ exposition.price_adult }} BYN (будни)
+        {% if user.is_authenticated %}<span style="color: gray; font-size: 0.85em; margin-left: 5px;">(~ {{ exposition.adult_usd }} $ / {{ exposition.adult_eur }} €)</span>{% endif %}<br>
+        
+        Детский: {{ exposition.price_child }} BYN (будни)
+        {% if user.is_authenticated %}<span style="color: gray; font-size: 0.85em; margin-left: 5px;">(~ {{ exposition.child_usd }} $ / {{ exposition.child_eur }} €)</span>{% endif %}<br>
+        
+        <small style="color: gray;">⚠ В выходные дни (сб/вс) стоимость увеличивается на 15%.</small>
+    </div>
+
+    <br>
+
+    {% if is_visitor %}
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <a href="{% url 'tickets:buy' %}?type=expo&id={{ exposition.id }}"
+               style="background: #4CAF50; color: white; padding: 10px 16px; text-decoration: none; border-radius: 4px;">
+                🎟 Выбрать время и купить билет
+            </a>
+        </div>
+    {% elif user.is_authenticated %}
+        <p style="font-size: 0.9em; color: gray;">Покупка билетов доступна только для посетителей.</p>
+    {% else %}
+        <p style="font-size: 0.9em; color: gray;">Для покупки билета <a href="{% url 'login' %}">войдите</a> или <a href="{% url 'accounts:register' %}">зарегистрируйтесь</a>.</p>
+    {% endif %}
+
+</div>
+{% empty %}
+    <p>Экспозиций пока нет.</p>
+{% endfor %}
+{% endblock %}

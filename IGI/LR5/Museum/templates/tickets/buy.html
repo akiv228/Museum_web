@@ -6,33 +6,27 @@
 
 <div style="max-width: 560px;">
 
-    {# --- Заголовок: на что покупаем --- #}
-    <div style="background: #f0f4ff; border-left: 4px solid #2196F3;
-                padding: 14px 16px; border-radius: 0 4px 4px 0; margin-bottom: 20px;">
+    <div style="background: #f0f4ff; border-left: 4px solid #2196F3; padding: 14px 16px; border-radius: 0 4px 4px 0; margin-bottom: 20px;">
         {% if exhibition %}
             <strong>Выставка:</strong> {{ exhibition.title }}<br>
-            <span style="color: gray; font-size: 0.9em;">
-                Доступна с {{ exhibition.start_date|date:"d.m.Y" }} по {{ exhibition.end_date|date:"d.m.Y" }}
-            </span>
+            <span style="color: gray; font-size: 0.9em;">С {{ exhibition.start_date|date:"d.m.Y" }} по {{ exhibition.end_date|date:"d.m.Y" }}</span>
+        {% elif exposition %}
+            <strong>Постоянная экспозиция:</strong> {{ exposition.title }}<br>
+            <span style="color: gray; font-size: 0.9em;">Доступна в любое время</span>
         {% elif excursion %}
             <strong>Бронирование экскурсии:</strong> {{ excursion.name }}<br>
-            <span style="color: gray; font-size: 0.9em;">
-                Гид: {{ excursion.guide.full_name }}
-            </span>
+            <span style="color: gray; font-size: 0.9em;">Гид: {{ excursion.guide.full_name }}</span>
         {% endif %}
     </div>
 
-    {# --- Информационный блок о ценах и выходных --- #}
-    <div id="weekend-warning" style="background: #fff8e1; border-left: 4px solid #FFC107;
-                padding: 12px 16px; border-radius: 0 4px 4px 0; margin-bottom: 20px; display: none;">
+    <div id="weekend-warning" style="background: #fff8e1; border-left: 4px solid #FFC107; padding: 12px 16px; border-radius: 0 4px 4px 0; margin-bottom: 20px; display: none;">
         ⚠️ На выбранную дату (выходной день) действует наценка 15%.
     </div>
 
-    {# --- Форма --- #}
     <form method="post" style="background: #fff; border: 1px solid #ddd; padding: 24px; border-radius: 6px;">
         {% csrf_token %}
 
-        {% if exhibition %}
+        {% if exhibition or exposition %}
         <div style="margin-bottom: 16px;">
             <label style="display: block; font-weight: bold; margin-bottom: 6px;">{{ form.age_group.label }}</label>
             {{ form.age_group }}
@@ -59,39 +53,36 @@
         </div>
 
         <button type="submit" style="background: #4CAF50; color: white; border: none; cursor: pointer; padding: 12px 24px; width: 100%; font-size: 1em; border-radius: 4px;">
-            Перейти к оплате
+            Оформить билет
         </button>
     </form>
-
-    <div style="margin-top: 16px; font-size: 0.9em; color: gray;">
-        {% if exhibition %}<a href="{% url 'catalog:exhibitions' %}">← Вернуться к выставкам</a>
-        {% elif excursion %}<a href="{% url 'tours:list' %}">← Вернуться к списку экскурсий</a>{% endif %}
-    </div>
-
 </div>
 
 <script>
     {% if exhibition %}
-        const priceAdult = parseFloat("{{ exhibition.price_adult|stringformat:'f' }}".replace(',','.'));
-        const priceChild = parseFloat("{{ exhibition.price_child|stringformat:'f' }}".replace(',','.'));
-        const isExh = true;
+        const baseAdult = parseFloat("{{ exhibition.price_adult|stringformat:'f' }}".replace(',','.'));
+        const baseChild = parseFloat("{{ exhibition.price_child|stringformat:'f' }}".replace(',','.'));
+        const hasAgeGroup = true;
+    {% elif exposition %}
+        const baseAdult = parseFloat("{{ exposition.price_adult|stringformat:'f' }}".replace(',','.'));
+        const baseChild = parseFloat("{{ exposition.price_child|stringformat:'f' }}".replace(',','.'));
+        const hasAgeGroup = true;
     {% elif excursion %}
-        const priceFlat = parseFloat("{{ excursion.price|stringformat:'f' }}".replace(',','.'));
-        const isExh = false;
+        const baseFlat = parseFloat("{{ excursion.price|stringformat:'f' }}".replace(',','.'));
+        const hasAgeGroup = false;
     {% else %}
-        const isExh = false;
+        const hasAgeGroup = false;
     {% endif %}
     
     const validPromos = {{ promos_json|safe }};
 
     function recalculate() {
         let base = 0;
-        
-        if (isExh) {
+        if (hasAgeGroup) {
             let ageGroup = document.getElementById('id_age_group').value;
-            base = (ageGroup === 'AD') ? priceAdult : priceChild;
+            base = (ageGroup === 'AD') ? baseAdult : baseChild;
         } else {
-            base = priceFlat;
+            base = baseFlat;
         }
 
         let total = base;
@@ -121,7 +112,6 @@
                 promoNotice.style.display = 'block';
             }
         }
-
         document.getElementById('live-price').innerText = total.toFixed(2);
     }
 

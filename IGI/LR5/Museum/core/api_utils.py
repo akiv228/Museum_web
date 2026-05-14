@@ -9,7 +9,6 @@ logger = logging.getLogger(__name__)
 def get_exchange_rates():
     rates = cache.get('nbrb_rates')
     if not rates:
-        logger.info("Кэш курсов валют пуст, выполняю запрос к API НБРБ")
         try:
             # 431 - USD, 451 - EUR 
             usd_res = requests.get("https://api.nbrb.by/exrates/rates/431", timeout=5).json()
@@ -20,9 +19,6 @@ def get_exchange_rates():
             }
             cache.set('nbrb_rates', rates, 43200)
             logger.info(f"Курсы валют обновлены: USD={rates['USD']}, EUR={rates['EUR']}")
-        except requests.RequestException as e:
-            logger.error(f"Ошибка сети при получении курсов валют: {e}")
-            rates = {'USD': Decimal('3.20'), 'EUR': Decimal('3.50')}
         except Exception as e:
             logger.error(f"Ошибка при получении курсов валют: {e}", exc_info=True)
             rates = {'USD': Decimal('3.20'), 'EUR': Decimal('3.50')}
@@ -31,7 +27,6 @@ def get_exchange_rates():
 def get_met_masterpiece():
     art = cache.get('met_art')
     if not art:
-        logger.info("Кэш шедевра пуст, запрашиваю новый из Met Museum API")
         try:
             search_url = "https://collectionapi.metmuseum.org/public/collection/v1/search?hasImages=true&isHighlight=true&q=paintings"
             search_res = requests.get(search_url, timeout=5).json()

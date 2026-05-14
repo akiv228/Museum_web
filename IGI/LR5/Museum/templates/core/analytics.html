@@ -121,7 +121,7 @@
                     <td style="padding: 10px; font-family: monospace;">{{ ticket.excursion.code }}</td>
                     <td style="padding: 10px;">{{ ticket.excursion.name }}</td>
                     <td style="padding: 10px; font-size: 0.9em;">{{ ticket.visitor.last_name }} {{ ticket.visitor.first_name }}</td>
-                    <td style="padding: 10px;">{{ ticket.visit_date|date:"d/m/Y" }}</td>
+                    <td style="padding: 10px;">{{ ticket.visit_date|localtime|date:"d/m/Y H:i" }}</td>
                     <td style="padding: 10px;"> <small style="color:gray;">{{ ticket.excursion.group_size }} чел.</small></td>
                 </tr>
                 {% empty %}

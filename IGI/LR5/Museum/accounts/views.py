@@ -79,13 +79,16 @@ def profile_view(request):
     logger.info(f"Пользователь {request.user.username} (ID: {request.user.id}) открыл профиль.")
     
     if hasattr(request.user, 'visitor'):
-        today = timezone.localdate()
-        cancel_threshold = today + timedelta(days=1)
+        now = timezone.now() 
+        cancel_threshold = now + timedelta(days=1)
         
-        tickets = Ticket.objects.filter(visitor=request.user.visitor).select_related('excursion', 'exhibition')
+        tickets = Ticket.objects.filter(visitor=request.user.visitor).select_related('excursion', 'exhibition', 'exposition')
         
         for t in tickets:
-            t.can_be_cancelled = t.visit_date > cancel_threshold
+            if t.visit_date:
+                t.can_be_cancelled = t.visit_date > cancel_threshold
+            else:
+                t.can_be_cancelled = False
 
         return render(request, 'accounts/profile_visitor.html', {'tickets': tickets})
     
@@ -93,10 +96,10 @@ def profile_view(request):
         employee = request.user.employee
         curated_exhibits = employee.curated_exhibits.select_related('hall', 'art_type').all()
 
-        today = timezone.localdate()
+        now = timezone.now()
         upcoming_tours = Ticket.objects.filter(
             excursion__guide=employee,
-            visit_date__gte=today
+            visit_date__gte=now 
         ).select_related('excursion', 'visitor').order_by('visit_date')
 
         context = {

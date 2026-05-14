@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
-from .models import ArtType, Hall, Exhibit, Exhibition
+from .models import ArtType, Hall, Exhibit, Exhibition, Exposition
 
 class ExhibitInline(admin.TabularInline):
     model = Exhibit
@@ -59,3 +59,17 @@ class ExhibitionAdmin(admin.ModelAdmin):
     def halls_list(self, obj) -> str:
         return ", ".join(str(h.number) for h in obj.halls.all()) or "—"
     
+
+@admin.register(Exposition)
+class ExpositionAdmin(admin.ModelAdmin):
+    list_display = ("title", "exhibits_count", "halls_list")
+    search_fields = ("title", "description")
+    filter_horizontal = ("exhibits", "halls")
+
+    @admin.display(description="Экспонатов")
+    def exhibits_count(self, obj) -> int:
+        return obj.exhibits.count()
+
+    @admin.display(description="Залы")
+    def halls_list(self, obj) -> str:
+        return ", ".join(str(h.number) for h in obj.halls.all()) or "—"

@@ -76,3 +76,21 @@ class Exhibition(models.Model):
         
     def __str__(self) -> str:
         return self.title
+    
+
+class Exposition(models.Model):
+    title = models.CharField(_("Название экспозиции (Постоянная)"), max_length=200)
+    description = models.TextField(_("Описание"), blank=True)
+    exhibits = models.ManyToManyField(Exhibit, related_name="expositions", verbose_name=_("Экспонаты"))
+    halls = models.ManyToManyField(Hall, related_name="expositions", verbose_name=_("Залы"))
+
+    price_adult = models.DecimalField(_("Цена входа (Взрослый), BYN"), max_digits=7, decimal_places=2, default=10.00)
+    price_child = models.DecimalField(_("Цена входа (Детский), BYN"), max_digits=7, decimal_places=2, default=5.00)
+
+    class Meta:
+        verbose_name = _("Экспозиция")
+        verbose_name_plural = _("Экспозиции (Постоянные)")
+        ordering = ["title"]
+
+    def __str__(self) -> str:
+        return self.title

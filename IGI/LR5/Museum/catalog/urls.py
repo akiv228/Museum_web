@@ -13,4 +13,5 @@ urlpatterns = [
     re_path(r'^exhibit/add/$', views.exhibit_create, name='exhibit-create'),
     re_path(r'^exhibit/(?P<pk>\d+)/edit/$', views.exhibit_edit, name='exhibit-edit'),
     re_path(r'^exhibit/(?P<pk>\d+)/delete/$', views.exhibit_delete, name='exhibit-delete'),
+    re_path(r'^expositions/$', views.exposition_list, name='expositions'),
 ]

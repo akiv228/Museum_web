@@ -18,5 +18,5 @@ class TicketAdmin(admin.ModelAdmin):
     list_display = ("id", "visitor", "excursion", "visit_date", "day_type", "price", "promo_code")
     list_filter = ("day_type", "visit_date", "promo_code")
     search_fields = ("visitor__last_name", "visitor__first_name", "excursion__code")
-    date_hierarchy = "visit_date"
-    readonly_fields = ("purchased_at",)
+    # date_hierarchy = "visit_date"
+    # readonly_fields = ("purchased_at",)

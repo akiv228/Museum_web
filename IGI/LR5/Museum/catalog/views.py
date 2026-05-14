@@ -11,6 +11,7 @@ from django.utils import timezone
 from core.api_utils import get_exchange_rates 
 from .models import Exhibit, Hall, Exhibition 
 from .forms import ExhibitForm
+from .models import Exposition 
 
 
 import logging
@@ -206,6 +207,27 @@ def exhibition_list(request):
         'is_staff': is_staff
     })
 
+
+def exposition_list(request):
+    expositions = Exposition.objects.prefetch_related('exhibits').all()
+    
+    is_visitor = request.user.is_authenticated and hasattr(request.user, 'visitor')
+    is_staff = request.user.is_authenticated and (hasattr(request.user, 'employee') or request.user.is_superuser)
+    
+    if request.user.is_authenticated:
+        from core.api_utils import get_exchange_rates
+        rates = get_exchange_rates()
+        for expo in expositions:
+            expo.adult_usd = round(expo.price_adult / rates['USD'], 2)
+            expo.adult_eur = round(expo.price_adult / rates['EUR'], 2)
+            expo.child_usd = round(expo.price_child / rates['USD'], 2)
+            expo.child_eur = round(expo.price_child / rates['EUR'], 2)
+
+    return render(request, 'catalog/expositions.html', {
+        'expositions': expositions,
+        'is_visitor': is_visitor,
+        'is_staff': is_staff
+    })
 
 class ExhibitDetailView(UserPassesTestMixin, DetailView):
     model = Exhibit

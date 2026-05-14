@@ -286,5 +286,3 @@ class CatalogCRUDTest(TestCase):
         response = self.client.get('/catalog/exhibit/add/')
         
         self.assertEqual(response.status_code, 200)
-
-

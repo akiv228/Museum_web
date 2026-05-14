@@ -3,14 +3,13 @@ version: '3.8'
 services:
   web:
     image: akiv228/museum-app:latest
+    build: .   
     container_name: museum_web
     restart: always
     ports:
       - "8000:8000"
-    
     env_file: 
       - .env  
-    
     volumes:
       - ./db.sqlite3:/app/db.sqlite3
       - ./media:/app/media
